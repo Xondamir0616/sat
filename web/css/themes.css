@@ -1,0 +1,294 @@
+/* Extra color themes. js/theme-boot.js keeps data-theme="dark" | "light" (the base the rest of the
+   CSS and JS rely on) and adds data-palette="<id>" for these. A palette only overrides color tokens,
+   so everything not listed here (status colors, shadows, chart series) comes from its base theme.
+   Keep the swatch colors in js/core/themes.js in sync: the self-tests compare them with these values. */
+
+/* ------------------------------------------------------------------ dark palettes */
+:root[data-palette="midnight"] {
+  --bg: #0a1020;
+  --bg-2: #0d1427;
+  --surface: #121a30;
+  --surface-2: #172038;
+  --surface-3: #1e2944;
+  --surface-hover: #1a2440;
+  --line: rgba(160, 190, 255, .08);
+  --line-2: rgba(160, 190, 255, .14);
+  --line-3: rgba(160, 190, 255, .24);
+  --text: #e6ecf8;
+  --text-2: #b0bbd2;
+  --muted: #8591ac;
+  --faint: #5a6580;
+  --accent: #5ec8ff;
+  --accent-strong: #9bdcff;
+  --accent-ink: #04121c;
+  --accent-soft: rgba(94, 200, 255, .13);
+  --accent-line: rgba(94, 200, 255, .4);
+  --violet: #a99bff;
+  --violet-soft: rgba(169, 155, 255, .16);
+  --key-face: #19223a;
+  --key-side: #070b16;
+  --chart-surface: #121a30;
+  --chart-grid: #202b45;
+  --chart-axis: #34405c;
+  --chart-text: #b0bbd2;
+  --chart-muted: #8591ac;
+  --map-land: #182038;
+  --map-water: #12304e;
+  --map-green: #183a35;
+  --map-road: #34405c;
+  --map-building: #26304a;
+}
+
+:root[data-palette="forest"] {
+  --bg: #0b120e;
+  --bg-2: #0e1612;
+  --surface: #131d17;
+  --surface-2: #18241d;
+  --surface-3: #202e26;
+  --surface-hover: #1b2820;
+  --line: rgba(200, 255, 220, .07);
+  --line-2: rgba(200, 255, 220, .12);
+  --line-3: rgba(200, 255, 220, .2);
+  --text: #e7efe9;
+  --text-2: #b4c3b9;
+  --muted: #86978d;
+  --faint: #5b6b62;
+  --accent: #a3d977;
+  --accent-strong: #c2e9a0;
+  --accent-ink: #0b1406;
+  --accent-soft: rgba(163, 217, 119, .13);
+  --accent-line: rgba(163, 217, 119, .38);
+  --good: #3fd0a0;
+  --good-ink: #52deb0;
+  --good-soft: rgba(63, 208, 160, .13);
+  --gold: #e2c27e;
+  --key-face: #1a251f;
+  --key-side: #070c09;
+  --chart-surface: #131d17;
+  --chart-grid: #22302a;
+  --chart-axis: #364540;
+  --chart-text: #b4c3b9;
+  --chart-muted: #86978d;
+  --map-land: #18231d;
+  --map-water: #15303a;
+  --map-green: #1f3f2a;
+  --map-road: #364540;
+  --map-building: #29362f;
+}
+
+:root[data-palette="amethyst"] {
+  --bg: #110d18;
+  --bg-2: #15101e;
+  --surface: #1b1526;
+  --surface-2: #211a2e;
+  --surface-3: #2a2139;
+  --surface-hover: #251d33;
+  --line: rgba(220, 200, 255, .08);
+  --line-2: rgba(220, 200, 255, .14);
+  --line-3: rgba(220, 200, 255, .23);
+  --text: #eee9f6;
+  --text-2: #c1b7d3;
+  --muted: #9488a8;
+  --faint: #665c7c;
+  --accent: #c49dff;
+  --accent-strong: #dcc4ff;
+  --accent-ink: #140b22;
+  --accent-soft: rgba(196, 157, 255, .14);
+  --accent-line: rgba(196, 157, 255, .4);
+  --violet: #ff9bd2;
+  --violet-soft: rgba(255, 155, 210, .15);
+  --key-face: #231b30;
+  --key-side: #0b0710;
+  --chart-surface: #1b1526;
+  --chart-grid: #2b2338;
+  --chart-axis: #41374f;
+  --chart-text: #c1b7d3;
+  --chart-muted: #9488a8;
+  --map-land: #211a2c;
+  --map-water: #1e2848;
+  --map-green: #233529;
+  --map-road: #41374f;
+  --map-building: #302740;
+}
+
+:root[data-palette="ember"] {
+  --bg: #120e0b;
+  --bg-2: #17110d;
+  --surface: #1e1712;
+  --surface-2: #251c16;
+  --surface-3: #2f241c;
+  --surface-hover: #2a2019;
+  --line: rgba(255, 220, 190, .08);
+  --line-2: rgba(255, 220, 190, .13);
+  --line-3: rgba(255, 220, 190, .22);
+  --text: #f3ebe3;
+  --text-2: #cbbcad;
+  --muted: #9e8e80;
+  --faint: #6f6155;
+  --accent: #ffa15e;
+  --accent-strong: #ffc390;
+  --accent-ink: #1a0d04;
+  --accent-soft: rgba(255, 161, 94, .14);
+  --accent-line: rgba(255, 161, 94, .4);
+  --warn: #f2d264;
+  --warn-soft: rgba(242, 210, 100, .14);
+  --key-face: #271e17;
+  --key-side: #0c0806;
+  --chart-surface: #1e1712;
+  --chart-grid: #30261e;
+  --chart-axis: #4a3d31;
+  --chart-text: #cbbcad;
+  --chart-muted: #9e8e80;
+  --map-land: #241b15;
+  --map-water: #1a2b3a;
+  --map-green: #26331f;
+  --map-road: #4a3d31;
+  --map-building: #352a21;
+}
+
+:root[data-palette="contrast"] {
+  --bg: #000000;
+  --bg-2: #050505;
+  --surface: #0d0d0d;
+  --surface-2: #151515;
+  --surface-3: #202020;
+  --surface-hover: #1b1b1b;
+  --line: rgba(255, 255, 255, .22);
+  --line-2: rgba(255, 255, 255, .34);
+  --line-3: rgba(255, 255, 255, .5);
+  --text: #ffffff;
+  --text-2: #e8e8e8;
+  --muted: #c2c2c2;
+  --faint: #8f8f8f;
+  --accent: #ffd60a;
+  --accent-strong: #ffe766;
+  --accent-ink: #000000;
+  --accent-soft: rgba(255, 214, 10, .16);
+  --accent-line: rgba(255, 214, 10, .6);
+  --good: #3dff8f;
+  --good-ink: #5cffa1;
+  --good-soft: rgba(61, 255, 143, .15);
+  --warn: #ffb020;
+  --warn-soft: rgba(255, 176, 32, .16);
+  --bad: #ff6f61;
+  --bad-soft: rgba(255, 111, 97, .16);
+  --violet: #c9b3ff;
+  --violet-soft: rgba(201, 179, 255, .18);
+  --key-face: #161616;
+  --key-side: #000000;
+  --chart-surface: #0d0d0d;
+  --chart-grid: #333333;
+  --chart-axis: #707070;
+  --chart-text: #e8e8e8;
+  --chart-muted: #c2c2c2;
+  --map-land: #161616;
+  --map-water: #0f2a44;
+  --map-green: #133a20;
+  --map-road: #707070;
+  --map-building: #2a2a2a;
+}
+
+/* ------------------------------------------------------------------ light palettes */
+:root[data-palette="sepia"] {
+  --bg: #f3ead8;
+  --bg-2: #ebe0c9;
+  --surface: #fbf6ea;
+  --surface-2: #f6efe0;
+  --surface-3: #ece3d0;
+  --surface-hover: #f1e9d8;
+  --line: rgba(70, 50, 20, .1);
+  --line-2: rgba(70, 50, 20, .17);
+  --line-3: rgba(70, 50, 20, .28);
+  --text: #2f2416;
+  --text-2: #57472f;
+  --muted: #74644e;
+  --faint: #a8987f;
+  --accent: #9a4f1c;
+  --accent-strong: #7a3c12;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(154, 79, 28, .1);
+  --accent-line: rgba(154, 79, 28, .35);
+  --key-face: #fffaf0;
+  --key-side: #d8cbb0;
+  --chart-surface: #fbf6ea;
+  --chart-grid: #e6dcc6;
+  --chart-axis: #c8b99c;
+  --chart-text: #57472f;
+  --chart-muted: #74644e;
+  --map-land: #efe6d2;
+  --map-water: #cfe0e6;
+  --map-green: #dbe6c6;
+  --map-road: #cbbd9f;
+  --map-building: #e2d6bd;
+}
+
+:root[data-palette="arctic"] {
+  --bg: #edf2f7;
+  --bg-2: #e2e9f0;
+  --surface: #ffffff;
+  --surface-2: #f5f8fb;
+  --surface-3: #e9eff4;
+  --surface-hover: #f0f4f8;
+  --line: rgba(20, 40, 60, .08);
+  --line-2: rgba(20, 40, 60, .14);
+  --line-3: rgba(20, 40, 60, .24);
+  --text: #14212e;
+  --text-2: #3b4b5c;
+  --muted: #5f7082;
+  --faint: #9aa8b6;
+  --accent: #0b7d8f;
+  --accent-strong: #076474;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(11, 125, 143, .09);
+  --accent-line: rgba(11, 125, 143, .35);
+  --key-face: #ffffff;
+  --key-side: #cdd8e1;
+  --chart-surface: #ffffff;
+  --chart-grid: #e1e8ee;
+  --chart-axis: #bccad6;
+  --chart-text: #3b4b5c;
+  --chart-muted: #66778a;
+  --map-land: #eef2f5;
+  --map-water: #cbe4f2;
+  --map-green: #d5ebdc;
+  --map-road: #c3cfd9;
+  --map-building: #dbe3ea;
+}
+
+:root[data-palette="rose"] {
+  --bg: #f8edf0;
+  --bg-2: #f1e2e6;
+  --surface: #fffafb;
+  --surface-2: #fbf3f5;
+  --surface-3: #f3e6e9;
+  --surface-hover: #f7edf0;
+  --line: rgba(60, 20, 30, .08);
+  --line-2: rgba(60, 20, 30, .14);
+  --line-3: rgba(60, 20, 30, .24);
+  --text: #2a1a1f;
+  --text-2: #57414a;
+  --muted: #7a636d;
+  --faint: #ad98a0;
+  --accent: #c2185b;
+  --accent-strong: #9c1149;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(194, 24, 91, .09);
+  --accent-line: rgba(194, 24, 91, .33);
+  --violet: #7b3fc4;
+  --violet-soft: rgba(123, 63, 196, .11);
+  --key-face: #ffffff;
+  --key-side: #e3cfd5;
+  --chart-surface: #fffafb;
+  --chart-grid: #eedfe3;
+  --chart-axis: #d3bcc3;
+  --chart-text: #57414a;
+  --chart-muted: #7a636d;
+  --map-land: #f6eef0;
+  --map-water: #d3e3f1;
+  --map-green: #dcebd6;
+  --map-road: #d4c4c9;
+  --map-building: #e8dadf;
+}
+
+/* the dark base hard-codes its own accent for text selection */
+:root[data-palette] ::selection { background: var(--accent-line); color: var(--text); }

@@ -1,0 +1,51 @@
+from pathlib import Path
+import http.client
+import os
+import subprocess
+import sys
+import threading
+import unittest
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'server'))
+from server import create
+
+class ServerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server=create(0)
+        cls.thread=threading.Thread(target=cls.server.serve_forever)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.thread.join()
+        cls.server.server_close()
+
+    def request(self,path,headers=None):
+        c=http.client.HTTPConnection('127.0.0.1',self.server.server_port)
+        c.request('GET',path,headers=headers or {})
+        r=c.getresponse()
+        result=r.status,r.read(),r.getheader('Content-Security-Policy')
+        c.close()
+        return result
+
+    def test_app(self):
+        status,page,csp=self.request('/')
+        self.assertEqual(status,200)
+        self.assertIn(b'SAT Training Lab',page)
+        self.assertIn("script-src 'self'",csp)
+
+    def test_boundary(self):
+        for path in ['/../.env','/%2e%2e/server/server.py','/data/']:
+            self.assertEqual(self.request(path)[0],404)
+        for headers in [{'Host':'untrusted.invalid'},{'Origin':'https://untrusted.invalid'},{'Sec-Fetch-Site':'cross-site'}]:
+            self.assertEqual(self.request('/',headers)[0],403)
+
+if __name__=='__main__':
+    suite=unittest.defaultTestLoader.loadTestsFromTestCase(ServerTests)
+    if not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful():
+        sys.exit(1)
+    tests=sorted((ROOT/'tests/frontend').glob('*.test.js'))
+    sys.exit(subprocess.call(['node','--test',*map(str,tests)],cwd=ROOT))

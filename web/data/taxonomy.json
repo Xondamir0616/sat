@@ -1,0 +1,40 @@
+{
+  "Information and Ideas": [
+    "Central Ideas and Details",
+    "Inferences",
+    "Command of Evidence"
+  ],
+  "Craft and Structure": [
+    "Words in Context",
+    "Text Structure and Purpose",
+    "Cross-Text Connections"
+  ],
+  "Expression of Ideas": [
+    "Transitions",
+    "Rhetorical Synthesis"
+  ],
+  "Standard English Conventions": [
+    "Boundaries",
+    "Form, Structure, and Sense"
+  ],
+  "Algebra": [
+    "Linear equations in one variable",
+    "Linear functions",
+    "Linear inequalities in one or two variables"
+  ],
+  "Advanced Math": [
+    "Nonlinear equations in one variable and systems of equations in two variables",
+    "Equivalent expressions",
+    "Nonlinear functions"
+  ],
+  "Problem-Solving and Data Analysis": [
+    "Ratios, rates, proportional relationships, and units",
+    "Probability and conditional probability",
+    "One-variable data: Distributions and measures of center and spread"
+  ],
+  "Geometry and Trigonometry": [
+    "Area and volume",
+    "Lines, angles, and triangles",
+    "Circles"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "Central Ideas and Details":["State the change that connects the details. Keep its scope as narrow as the evidence.","If a market moves indoors and winter attendance rises, a supported summary links the move and attendance. Claims about profits need separate evidence."],
+  "Inferences":["Choose a conclusion that follows from the conditions described.","If only shaded pots retained moisture in one trial, describe that trial before making broader claims."],
+  "Words in Context":["Substitute each meaning into the sentence and check it against the surrounding events.","In “the sudden frost checked the growth of the vines,” checked means slowed."],
+  "Text Structure and Purpose":["Identify what a sentence does for the surrounding argument.","A measurement after a prediction can test that prediction. Notice whether it supports or challenges it."],
+  "Transitions":["Name the relation between the two ideas before considering the choices.","A small wheel turns more times over the same distance. Therefore, its rotation count is higher."],
+  "Rhetorical Synthesis":["Identify the writer’s goal and use only notes relevant to it.","To contrast two buildings, compare the materials used in both. Shared opening hours would support a different goal."],
+  "Boundaries":["Locate independent clauses, then select punctuation that joins them correctly.","“The battery was full; the lamp still flickered.” Each side can stand alone."],
+  "Form, Structure, and Sense":["Find the grammatical subject and use context to determine number and tense.","In “The set of maps belongs here,” set controls the verb."],
+  "Linear equations in one variable":["Represent the unknown by a variable and undo each operation on both sides.","If 2p + 3 = 15, subtract 3 and divide by 2 to get p = 6."],
+  "Linear functions":["Compute change in output divided by change in input. Use the rate to find another value.","From 8 at hour 1 to 14 at hour 3, the rate is 3 per hour. At hour 0 the value was 5."],
+  "Nonlinear equations in one variable and systems of equations in two variables":["Move all terms to one side, factor if possible, and check any restrictions.","For x² − x − 6 = 0, the factors are (x − 3)(x + 2). The roots are 3 and −2."],
+  "Equivalent expressions":["Expand or factor expressions and compare like terms.","(u − 2)(u + 5) = u² + 3u − 10. Expanding both products can reveal a common term."],
+  "Ratios, rates, proportional relationships, and units":["Write the units in the fraction. Convert units before multiplying by elapsed time.","A pump moving 18 liters in 6 seconds moves 3 liters each second."],
+  "Probability and conditional probability":["A condition narrows the sample space. Count favorable outcomes within that group.","Of 12 bicycles with baskets, 5 are blue. Given a basket, the probability of blue is 5/12."],
+  "Area and volume":["Distinguish a two-dimensional base from a three-dimensional solid.","A prism with base area 7 and perpendicular height 4 has volume 28 cubic units."],
+  "Lines, angles, and triangles":["For similar triangles, all corresponding side lengths share a scale factor. Areas use the square of that factor.","Scaling each side by 3 scales the area by 9."]
+}

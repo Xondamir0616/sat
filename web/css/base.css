@@ -1,0 +1,132 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.55 var(--font-ui);
+}
+[hidden] {
+  display: none !important;
+}
+a {
+  color: var(--accent-strong);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+a,
+input,
+select,
+textarea,
+summary {
+  outline-offset: 4px;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--accent);
+}
+button,
+.btn {
+  cursor: pointer;
+  border: 1px solid var(--line-3);
+  background: var(--surface);
+  border-radius: 7px;
+  padding: 9px 15px;
+  text-decoration: none;
+  font-weight: 600;
+}
+button:hover,
+.btn:hover {
+  background: var(--surface-3);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+input,
+select,
+textarea {
+  max-width: 100%;
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-3);
+  border-radius: 6px;
+}
+textarea {
+  width: 100%;
+  min-height: 80px;
+}
+p {
+  margin: 6px 0 15px;
+  color: var(--text-2);
+}
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  margin: 0 0 12px;
+}
+h1,
+h2,
+.display {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: clamp(37px, 4.3vw, 64px);
+}
+h2 {
+  font-size: 30px;
+}
+h3 {
+  font-size: 17px;
+}
+label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+body[data-focus] aside,
+body[data-focus] header {
+  display: none;
+}
+body[data-focus] .workspace {
+  margin: 0;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 15px;
+  top: 10px;
+  z-index: 10;
+  background: white;
+}
+button {
+  touch-action: manipulation;
+}
+small {
+  color: var(--text-2);
+}
+.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+.primary:hover {
+  background: var(--accent-strong);
+}

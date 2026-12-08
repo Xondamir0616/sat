@@ -1,0 +1,167 @@
+/* Design tokens. Themes are resolved by js/theme-boot.js into data-theme="dark" | "light";
+   the extra palettes in themes.css override these colors through data-palette. */
+:root {
+  --font-ui: "Inter", "Noto Sans", "Ubuntu", "Liberation Sans", system-ui, sans-serif;
+  --font-read: "Noto Serif", "Literata", "Source Serif 4", "C059", "DejaVu Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", "Noto Sans Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --font-type: var(--font-ui);
+
+  --fs-xs: 11.5px;
+  --fs-sm: 13px;
+  --fs-md: 14.5px;
+  --fs-lg: 17px;
+  --fs-xl: 21px;
+  --fs-2xl: 27px;
+  --fs-3xl: 36px;
+  --fs-hero: 48px;
+
+  --r-sm: 7px;
+  --r-md: 11px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-pill: 999px;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  --sidebar-w: 216px;
+  --sidebar-w-collapsed: 62px;
+  --topbar-h: 52px;
+
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --dur-3: 420ms;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0f12;
+  --bg-2: #101317;
+  --surface: #161a20;
+  --surface-2: #1b2028;
+  --surface-3: #232933;
+  --surface-hover: #1f2530;
+  --line: rgba(255, 255, 255, .07);
+  --line-2: rgba(255, 255, 255, .12);
+  --line-3: rgba(255, 255, 255, .2);
+  --text: #ecebe6;
+  --text-2: #b6bac2;
+  --muted: #858b97;
+  --faint: #5d636e;
+
+  --accent: #8ea6ff;
+  --accent-strong: #b0c0ff;
+  --accent-ink: #0b0d12;
+  --accent-soft: rgba(142, 166, 255, .13);
+  --accent-line: rgba(142, 166, 255, .38);
+
+  --good: #4fd18b;
+  --good-ink: #5fe09a;
+  --good-soft: rgba(79, 209, 139, .13);
+  --on-good: #06140c;
+  --warn: #f0b955;
+  --warn-soft: rgba(240, 185, 85, .13);
+  --bad: #ff7a6b;
+  --bad-soft: rgba(255, 122, 107, .13);
+  --violet: #b59dff;
+  --violet-soft: rgba(181, 157, 255, .16);
+  --gold: #e6c48d;
+
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 1px 2px rgba(0, 0, 0, .35);
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 8px 28px rgba(0, 0, 0, .38);
+  --shadow-3: 0 24px 64px rgba(0, 0, 0, .55);
+  --key-face: #1d222b;
+  --key-side: #0b0d11;
+
+  /* chart roles (validated reference palette, dark steps) */
+  --chart-surface: #161a20;
+  --chart-grid: #262b33;
+  --chart-axis: #3a404b;
+  --chart-text: #b6bac2;
+  --chart-muted: #858b97;
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --series-4: #c98500;
+  --series-5: #d55181;
+  --series-6: #008300;
+  --series-7: #9085e9;
+  --series-8: #e66767;
+  --map-land: #1d232b;
+  --map-water: #183048;
+  --map-green: #1f3a2a;
+  --map-road: #3a404b;
+  --map-building: #2d3440;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f1eb;
+  --bg-2: #ebe8e0;
+  --surface: #fffefb;
+  --surface-2: #f8f6f1;
+  --surface-3: #efece5;
+  --surface-hover: #f4f2ec;
+  --line: rgba(24, 26, 32, .08);
+  --line-2: rgba(24, 26, 32, .14);
+  --line-3: rgba(24, 26, 32, .24);
+  --text: #1b1d22;
+  --text-2: #474b54;
+  --muted: #757984;
+  --faint: #a2a5ad;
+
+  --accent: #3a55d4;
+  --accent-strong: #2a41ad;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(58, 85, 212, .09);
+  --accent-line: rgba(58, 85, 212, .35);
+
+  --good: #13874f;
+  --good-ink: #0f7a47;
+  --good-soft: rgba(19, 135, 79, .1);
+  --on-good: #ffffff;
+  --warn: #a86b00;
+  --warn-soft: rgba(214, 150, 20, .14);
+  --bad: #c8412f;
+  --bad-soft: rgba(200, 65, 47, .1);
+  --violet: #6d4fe0;
+  --violet-soft: rgba(109, 79, 224, .12);
+  --gold: #9a6a1c;
+
+  --shadow-1: 0 1px 2px rgba(30, 30, 40, .06), 0 0 0 1px rgba(30, 30, 40, .04);
+  --shadow-2: 0 10px 30px rgba(30, 30, 40, .09), 0 0 0 1px rgba(30, 30, 40, .04);
+  --shadow-3: 0 24px 64px rgba(30, 30, 40, .2);
+  --key-face: #ffffff;
+  --key-side: #d9d5cb;
+
+  --chart-surface: #fffefb;
+  --chart-grid: #e7e5de;
+  --chart-axis: #c6c3b9;
+  --chart-text: #474b54;
+  --chart-muted: #7d7c76;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --series-5: #e87ba4;
+  --series-6: #008300;
+  --series-7: #6250d6;
+  --series-8: #e34948;
+  --map-land: #f1efe8;
+  --map-water: #cfe3f5;
+  --map-green: #d6ead2;
+  --map-road: #c9c5ba;
+  --map-building: #dedad0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 1ms; --dur-2: 1ms; --dur-3: 1ms; }
+}
+:root[data-motion="reduced"] { --dur-1: 1ms; --dur-2: 1ms; --dur-3: 1ms; }

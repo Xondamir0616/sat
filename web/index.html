@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SAT Training Lab</title>
+    <script src="/js/theme-boot.js"></script>
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/themes.css" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/views.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to workspace</a>
+    <aside>
+      <div class="brand"><span class="logo">∿</span><span>SAT Training Lab</span></div>
+      <nav aria-label="Workspace"></nav>
+      <footer>Unofficial practice tool</footer>
+    </aside>
+    <div class="workspace">
+      <header>
+        <button id="menu" aria-label="Toggle navigation">☰</button
+        ><span>Workspace <b>/</b> <strong id="crumb">Overview</strong></span
+        ><button id="search">Find a page <kbd>Ctrl K</kbd></button>
+      </header>
+      <p id="warning" role="alert" hidden></p>
+      <main id="main" tabindex="-1">Opening your workspace…</main>
+    </div>
+    <dialog id="palette">
+      <h2>Find a page</h2>
+      <input id="query" autocomplete="off" aria-label="Search pages" placeholder="Search pages…" />
+      <div id="matches"></div>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>
