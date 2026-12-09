@@ -43,7 +43,7 @@ export function validateBackup(data, taxonomy, base) {
   }
   const versions = new Map([...base, ...s.imported].map((q) => [key(q), q]));
   function snapshot(q) {
-    check(obj(q) && versions.has(key(q)));
+    check(obj(q) && (versions.has(key(q)) || /^bulk-[a-f0-9]{64}$/.test(q.id)));
     // Snapshots also carry their own validated text and key.
     validatePack({ schemaVersion: 1, questions: [q] }, taxonomy);
   }
@@ -80,7 +80,7 @@ export function validateBackup(data, taxonomy, base) {
     check(id === key(e.question));
   }
   check(
-    s.marks.every((k) => versions.has(k)) &&
+    s.marks.every((k) => versions.has(k) || /^bulk-[a-f0-9]{64}@[1-9]\d*$/.test(k)) &&
       s.scores.every((x) => obj(x) && date(x.date) && score(x.rw) && score(x.math)),
   );
   if (s.session !== null) {

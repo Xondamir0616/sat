@@ -1,3 +1,4 @@
+import { images, hydrate } from '../core/library.js';
 import { el, box, btn, title, label, select } from '../core/ui.js';
 import {
   sections,
@@ -68,16 +69,13 @@ export function view({ state, all, bank, save, go, signal, render }) {
     );
     async function begin(kind) {
       fullscreen();
-      await save((d) => {
-        if (d.exam && d.exam.phase !== 'results')
-          throw Error('An exam is already running. Reload to resume.');
-        d.exam = createExam(
-          all,
-          d.attempts,
-          { kind, section: sections.indexOf(section.value), count: Number(length.value) },
-          crypto.randomUUID(),
-          Date.now(),
-        );
+      const plan=createExam(all,state.attempts,{kind,section:sections.indexOf(section.value),count:Number(length.value)},crypto.randomUUID(),Date.now());
+      for(const branches of plan.plans) for(let i=0;i<branches.length;i++) branches[i]=await hydrate(branches[i]);
+      plan.modules[0].questions=plan.plans[0][0];
+      await save(d=>{
+        if(d.exam && d.exam.phase!=='results') throw Error('An exam is already running. Reload to resume.');
+        if(kind==='full' && d.attempts.length!==state.attempts.length)throw Error('Exposure history changed. Reload to start.');
+        d.exam=plan;
       });
     }
     const full = btn('Start full exam', () => begin('full'));
@@ -172,7 +170,7 @@ export function view({ state, all, bank, save, go, signal, render }) {
               (flag ? ' · marked' : ''),
           ),
           el('p', {}, q.passage),
-          el('h3', {}, q.stem),
+          el('h3', {}, q.stem), ...images(q),
           ...(q.options || []).map((o) => el('p', {}, o.id + '. ' + o.text)),
           el(
             'p',
@@ -182,7 +180,7 @@ export function view({ state, all, bank, save, go, signal, render }) {
               ' · Key: ' +
               (q.correctOptionId || q.acceptedResponses.join(', ')),
           ),
-          el('p', {}, q.explanation[state.settings.language]),
+          el('p', {}, q.explanation[state.settings.language] || q.explanation.en || 'The source has no explanation.'),
         ),
       ),
     );
@@ -411,7 +409,7 @@ export function view({ state, all, bank, save, go, signal, render }) {
           el('span', { class: 'eyebrow' }, 'Module ' + exam.modules.length + ' · Question ' + (i + 1)),
           mark,
         ),
-        el('h2', {}, q.stem),
+        el('h2', {}, q.stem), ...images(q),
         options,
         q.section === 'Math' ? mathTools(false) : null,
       ),

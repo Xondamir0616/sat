@@ -1,3 +1,4 @@
+import { hydrate, summaries } from './core/library.js';
 import { openStore } from './core/db.js';
 import { currentBank, validatePack, makeSession, record } from './core/model.js';
 import { finishModule, reserved } from './core/exam.js';
@@ -16,17 +17,30 @@ const pages = {
   planner: 'Study planner',
   exam: 'Exam simulator',
   settings: 'Settings',
+  imports: 'Import Center',
 };
 const groups = [
   ['Workspace', ['dashboard', 'planner', 'analytics']],
   ['Training', ['trainer', 'bank', 'diagnostic', 'session', 'errors', 'exam']],
+  ['Library', ['imports']],
   ['Preferences', ['settings']],
 ];
 const nav = document.querySelector('nav');
 for (const [name, ids] of groups) {
   nav.append(el('div', { class: 'navgroup' }, name));
-  for (const id of ids) nav.append(el('a', { href: '#/' + id }, navIcon(id), pages[id]));
+  for (const id of ids) nav.append(el('a', { href: '#/' + id }, navIcon(id === 'imports' ? 'bank' : id), pages[id]));
 }
+let catalogCache;
+async function libraryBank() {
+  return catalogCache ??= summaries().catch(e => {
+    catalogCache=null;
+    warning.hidden=false; warning.textContent='Local library unavailable. '+e.message;
+    return [];
+  });
+}
+function invalidateLibrary() {catalogCache=null;}
+window.addEventListener('storage',e=>{if(e.key==='sat-library-change'){invalidateLibrary();render();}});
+function libraryChanged(){invalidateLibrary();localStorage.setItem('sat-library-change',crypto.randomUUID());}
 let renderId = 0,
   controller,
   store,
@@ -66,6 +80,7 @@ async function start(qs, mode) {
     !confirm('Replace the current set? Submitted attempts will be kept.')
   )
     return;
+  qs = await hydrate(qs);
   await save((s) => {
     if (s.session?.id !== previous)
       throw Error('Session changed in another tab. Refresh and try again.');
@@ -99,7 +114,7 @@ async function render() {
   }
   if (ticket !== renderId) return;
   const module = await import(
-    route === 'exam'
+    route === 'imports' ? './views/imports.js' : route === 'exam'
       ? './views/exam.js'
       : route === 'session'
         ? './views/session.js'
@@ -112,8 +127,9 @@ async function render() {
               : './views/workspace.js'
   );
   if (ticket !== renderId) return;
-  const all = [...builtin, ...state.imported],
+  const all = [...builtin,...await libraryBank(), ...state.imported],
     bank = currentBank(all).filter((q) => !reserved(q));
+  if (ticket !== renderId) return;
   const view = module.view({
     route,
     params: new URLSearchParams(search),
@@ -121,6 +137,8 @@ async function render() {
     bank,
     all,
     taxonomy,
+    builtin,
+    libraryChanged,
     lessons,
     save,
     start,

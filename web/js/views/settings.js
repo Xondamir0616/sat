@@ -2,7 +2,7 @@ import { el, box, btn, label, select, title, download } from '../core/ui.js';
 import { validatePack, initial } from '../core/model.js';
 import { validateBackup } from '../core/backup.js';
 import { THEMES } from '../core/themes.js';
-export function view({ state, all, taxonomy, save, toast }) {
+export function view({ state, all, builtin, taxonomy, save, toast }) {
   const cfg = state.settings,
     root = box('stack', title('Settings', 'Preferences and data for this browser profile.'));
   const theme = select(['system', ...THEMES.map((t) => t.id)], window.__satTheme.get(), (v) =>
@@ -46,7 +46,7 @@ export function view({ state, all, taxonomy, save, toast }) {
       label('Feedback sounds', sound),
     ),
   );
-  const base = all.slice(0, all.length - state.imported.length);
+  const base = builtin;
   function importer(backup) {
     const status = el('p', { 'aria-live': 'polite' }),
       accept = btn('Confirm import', apply, true);

@@ -1,3 +1,4 @@
+import { images } from '../core/library.js';
 import { el, box, btn, label, select, title } from '../core/ui.js';
 import { tutor } from '../core/tutor.js';
 import { mathTools } from '../core/math-tools.js';
@@ -48,7 +49,7 @@ export function view({ state, bank, save, go, start, render, signal }) {
         box(
           'card',
           el('small', {}, a.question.domain),
-          el('h3', {}, a.question.stem),
+          el('h3', {}, a.question.stem), ...images(a.question),
           el(
             'p',
             {},
@@ -56,7 +57,7 @@ export function view({ state, bank, save, go, start, render, signal }) {
               ' · Your answer: ' +
               (a.response || '—'),
           ),
-          el('p', {}, a.question.explanation[lang]),
+          el('p', {}, a.question.explanation[lang] || a.question.explanation.en || 'The source has no explanation.'),
           tutor(a.question, lang, signal),
         ),
       );
@@ -122,7 +123,7 @@ export function view({ state, bank, save, go, start, render, signal }) {
     el('p', {}, q.domain + ' · ' + q.difficulty + ' · ' + q.provenance.reviewStatus),
     q.passage ? el('p', { class: 'reading' }, q.passage) : null,
   );
-  const panel = box('card stack', el('h3', {}, q.stem));
+  const panel = box('card stack', el('h3', {}, q.stem), ...images(q));
   let response = s.answers[i] || '';
   const setResponse = async (v) => {
     const draft = JSON.stringify({ sessionId: s.id, index: i, value: v, at: Date.now() });
@@ -267,9 +268,9 @@ export function view({ state, bank, save, go, start, render, signal }) {
         'card result',
         el('h3', {}, !a.response ? 'Skipped' : a.isCorrect ? 'Correct' : 'Review this answer'),
         el('strong', {}, 'Answer: ' + (q.correctOptionId || q.acceptedResponses.join(', '))),
-        el('p', {}, q.explanation[lang]),
+        el('p', {}, q.explanation[lang] || q.explanation.en || 'The source has no explanation.'),
         tutor(q, lang, signal),
-        q.type === 'mcq'
+        q.distractorExplanations && Object.keys(q.distractorExplanations).length
           ? el(
               'details',
               {},

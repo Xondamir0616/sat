@@ -13,9 +13,20 @@ export async function openStore(warn) {
     };
     const timer = setTimeout(() => finish(null), 3000);
     try {
-      const req = indexedDB.open('sat-training-lab', 1);
+      const req = indexedDB.open('sat-training-lab', 2);
       req.onupgradeneeded = () => {
-        req.result.createObjectStore('profile');
+        const profile = req.result.objectStoreNames.contains('profile')
+          ? req.transaction.objectStore('profile') : req.result.createObjectStore('profile');
+        const imports=req.result.createObjectStore('questionVersions');
+        const attempts=req.result.createObjectStore('attempts');
+        const read=profile.get('local');
+        read.onsuccess=()=>{
+          if(!read.result)return;
+          const {imported,attempts:history,...state}=read.result;
+          imported.forEach((q,i)=>imports.add(q,i));
+          history.forEach((a,i)=>attempts.add(a,i));
+          profile.put(state,'local');
+        };
       };
       req.onsuccess = () => finish(req.result);
       req.onerror = req.onblocked = () => finish(null);
@@ -30,33 +41,50 @@ export async function openStore(warn) {
       db.close();
       warn('Storage changed in another tab. Reload before continuing.');
     };
-  // Read and update in the same transaction so two tabs cannot overwrite each other’s attempts.
+  // Immutable rows are cached by a transactionally updated revision, including across tabs.
+  const tables={imported:'questionVersions',attempts:'attempts'};
+  let cache;
   return function transaction(update) {
     if (!db) {
-      const next = structuredClone(memory);
-      if (update) update(next);
-      memory = next;
+      const next=structuredClone(memory);
+      if(update)update(next);
+      memory=next;
       return Promise.resolve(next);
     }
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction('profile', update ? 'readwrite' : 'readonly');
-      const store = tx.objectStore('profile'),
-        req = store.get('local');
-      let state, problem;
-      req.onsuccess = () => {
-        state = req.result ?? initial();
-        try {
-          if (update) {
-            update(state);
-            store.put(state, 'local');
-          }
-        } catch (e) {
-          problem = e;
-          tx.abort();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(['profile',...Object.values(tables)],update?'readwrite':'readonly');
+      const profile=tx.objectStore('profile'),req=profile.get('local');
+      let state,problem,nextCache;
+      req.onsuccess=()=>{
+        state=req.result??initial();
+        const rev=state.rowRevision||0; delete state.rowRevision;
+        function apply(rows){
+          try{
+            for(const name of Object.keys(tables))state[name]=rows[name].slice();
+            let changed=false;
+            if(update){
+              update(state);
+              const slim={...state};
+              for(const [name,table] of Object.entries(tables)){
+                const before=rows[name], after=state[name], store=tx.objectStore(table);
+                for(let i=0;i<after.length;i++)if(after[i]!==before[i]){store.put(after[i],i);changed=true;}
+                if(after.length<before.length){store.delete(IDBKeyRange.lowerBound(after.length));changed=true;}
+                delete slim[name];
+              }
+              slim.rowRevision=rev+Number(changed);profile.put(slim,'local');
+            }
+            nextCache={rev:rev+Number(changed),imported:state.imported.slice(),attempts:state.attempts.slice()};
+          }catch(e){problem=e;tx.abort();}
+        }
+        if(cache?.rev===rev){apply(cache);return;}
+        const rows={};
+        for(const [name,table] of Object.entries(tables)){
+          const read=tx.objectStore(table).getAll();
+          read.onsuccess=()=>{rows[name]=read.result;if(Object.keys(rows).length===2)apply(rows);};
         }
       };
-      tx.oncomplete = () => resolve(state);
-      tx.onabort = () => reject(problem || tx.error || Error('Storage write failed.'));
+      tx.oncomplete=()=>{cache=nextCache;resolve(state);};
+      tx.onabort=()=>reject(problem||tx.error||Error('Storage write failed.'));
     });
   };
 }

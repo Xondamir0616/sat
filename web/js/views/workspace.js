@@ -1,3 +1,4 @@
+import { images } from '../core/library.js';
 import { el, box, btn, label, select, title, diagram } from '../core/ui.js';
 import { day, stats, recommend, categories } from '../core/model.js';
 const metric = (name, value, detail) =>
@@ -124,9 +125,9 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
         box(
           'card stack',
           box('spread', el('small', {}, q.skill), el('span', { class: 'pill' }, 'Due ' + e.due)),
-          el('h3', {}, q.stem),
+          el('h3', {}, q.stem), ...images(q),
           q.passage ? el('p', {}, q.passage) : null,
-          el('p', {}, q.explanation[settings.language]),
+          el('p', {}, q.explanation[settings.language] || q.explanation.en || 'The source has no explanation.'),
           el(
             'details',
             {},

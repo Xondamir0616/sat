@@ -653,3 +653,10 @@ body[data-exam] main {
 .examProgress::-moz-progress-bar {
   background: var(--accent);
 }
+.questionImage,.sourcePage {max-width:100%;height:auto;display:block}
+.questionImage {min-height:1rem}
+.reading,.questionRow p,.sourceText,main h2,main h3 {white-space:pre-line}
+.importDrop {border:1px dashed var(--muted);padding:1rem;border-radius:12px}
+.importDrop:focus-within,.importDrop.dragging {outline:2px solid currentColor}
+.importFields textarea {min-height:5rem; width:100%}
+.sourcePage {cursor:crosshair;touch-action:none}
