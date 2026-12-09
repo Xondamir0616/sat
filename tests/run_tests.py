@@ -34,6 +34,18 @@ class ServerTests(unittest.TestCase):
         c.close()
         return result
 
+    def test_second_launch_reports_busy_port(self):
+        port = self.server.server_port
+        result = subprocess.run(
+            [sys.executable, str(ROOT/'server/server.py'), '--no-browser', '--port', str(port)],
+            capture_output=True, timeout=5, encoding='utf-8',
+            env={**os.environ, 'PYTHONIOENCODING': 'utf-8'},
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f'Порт {port} уже занят', result.stderr)
+        self.assertNotIn('Traceback', result.stderr)
+        self.assertEqual(self.request('/')[0], 200)
+
     def test_app(self):
         status,page,csp=self.request('/')
         self.assertEqual(status,200)

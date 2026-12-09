@@ -1,5 +1,6 @@
 """Loopback-only server for the offline SAT workspace."""
 import argparse
+import errno
 import functools
 import os
 import json
@@ -96,9 +97,20 @@ if __name__ == '__main__':
     p.add_argument('--port',type=int,default=8767)
     p.add_argument('--no-browser',action='store_true')
     args=p.parse_args()
-    with create(args.port) as server:
+    try:
+        server = create(args.port)
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE and getattr(exc, 'winerror', None) != 10048:
+            raise
+        p.exit(1, f"Порт {args.port} уже занят. Возможно, SAT Training Lab уже запущен.\n"
+                  "После обновления остановите старый сервер клавишами Ctrl+C в его терминале "
+                  "и запустите тренажёр снова.\n")
+    with server:
         url=f'http://127.0.0.1:{server.server_port}/'
         print(url,flush=True)
         if not args.no_browser:
             webbrowser.open(url)
-        server.serve_forever()
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
