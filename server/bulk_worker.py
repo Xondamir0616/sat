@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from bank_parser import parse,split_page
+from bank_parser import parse,split_page,requires_layout_review
 from bulk_store import connection,stage
 
 def json_items(path):
@@ -97,14 +97,14 @@ def run(root,job):
                 if (i+1)%8==0 or i+1==total:checkpoint(processed=i+1,found=found)
         # Group fragments by explicit ID. Separate answer sheets may occur after all prompts.
         db.execute('DROP TABLE IF EXISTS temp.fragments')
-        db.execute('CREATE TEMP TABLE fragments(k TEXT,page INTEGER,seq INTEGER,raw TEXT,visual INTEGER,warning TEXT)')
+        db.execute('CREATE TEMP TABLE fragments(k TEXT COLLATE NOCASE,page INTEGER,seq INTEGER,raw TEXT,visual INTEGER,warning TEXT)')
         db.execute('CREATE INDEX temp.fragment_id ON fragments(k)')
         current=None;serial=0
         for row in db.execute('SELECT * FROM pages WHERE job=? ORDER BY n',(job,)):
             for marker,raw in split_page(row['text']):
                 warning=''
                 if marker:
-                    current='id:'+marker[0].lower() if marker[0] else 'number:'+str(serial)
+                    current='id:'+marker[0] if marker[0] else 'number:'+str(serial)
                 elif not raw.strip() and row['text'].strip():continue
                 elif not current or not raw.strip():
                     current='page:'+str(row['n']);warning='Unrecognized or image-only page'
@@ -122,7 +122,8 @@ def run(root,job):
                 parts.append(f['raw']);pages.append(f['page']);visual|=bool(f['visual'])
                 if f['warning']:warnings.append(f['warning'])
             q,issues=parse('\n'.join(parts),k[3:] if k.startswith('id:') else '',sorted(set(pages)))
-            if visual or (q['section'] or defaults.get('section'))=='Math' or '\ufffd' in q['stem']:
+            # Text extraction cannot establish that superscripts, paired passages or underlines survived.
+            if requires_layout_review(q,defaults,visual):
                 warnings.append('Verify original notation, formatting and diagrams')
             if len(parts)>1 and not q['originalId']:warnings.append('Verify continuation without an original ID')
             stage(db,job,n,q,defaults,warnings+issues)

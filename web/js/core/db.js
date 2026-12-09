@@ -15,6 +15,7 @@ export async function openStore(warn) {
     try {
       const req = indexedDB.open('sat-training-lab', 2);
       req.onupgradeneeded = () => {
+        clearTimeout(timer);
         const profile = req.result.objectStoreNames.contains('profile')
           ? req.transaction.objectStore('profile') : req.result.createObjectStore('profile');
         const imports=req.result.createObjectStore('questionVersions');
@@ -29,7 +30,8 @@ export async function openStore(warn) {
         };
       };
       req.onsuccess = () => finish(req.result);
-      req.onerror = req.onblocked = () => finish(null);
+      req.onerror = () => finish(null);
+      req.onblocked=()=>{clearTimeout(timer);warn('Close other SAT Training Lab tabs to finish migrating this profile.');};
     } catch {
       finish(null);
     }

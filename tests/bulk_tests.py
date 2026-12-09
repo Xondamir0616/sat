@@ -1,0 +1,120 @@
+"""Original synthetic fixtures for bulk import. No College Board materials are used."""
+import hashlib
+import itertools
+import json
+import os
+import shutil
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'server'))
+from bulk_worker import run
+from bulk_store import initialize,connection,publish,catalog,stage
+from library_backup import copy_snapshot
+
+def question(n):
+    return dict(originalId='local-'+str(n),section='Math',domain='Algebra',skill='Linear functions',difficulty='easy',type='spr',stem=f'Add {n} and 1.',acceptedResponses=[str(n+1)])
+
+def source(root,job,kind,content):
+    if isinstance(content,bytes):
+        path=root/(job+'.tmp')
+        path.write_bytes(content)
+    else:path=content
+    with path.open('rb') as f:
+        digest=hashlib.sha256()
+        for chunk in iter(lambda:f.read(1048576),b''):digest.update(chunk)
+    doc=digest.hexdigest()
+    path.replace(root/doc)
+    with connection(root) as db:
+        db.execute('INSERT INTO jobs(id,name,kind,doc,size,state,defaults) VALUES (?,?,?,?,?,?,?)',(job,job,kind,doc,(root/doc).stat().st_size,'running','{}'))
+
+def synthetic_pdf(path,pages,padding=0):
+    """Valid PDF with a basic font and uncompressed text. Optional unreferenced padding stream."""
+    pages=list(pages)
+    with path.open('wb') as f:
+        f.write(b'%PDF-1.4\n')
+        offsets=[0]
+        def obj(data):
+            offsets.append(f.tell())
+            f.write(f'{len(offsets)-1} 0 obj\n'.encode()+data+b'\nendobj\n')
+        obj(b'<< /Type /Catalog /Pages 2 0 R >>')
+        obj(f'<< /Type /Pages /Count {len(pages)} /Kids ['.encode()+b' '.join(f'{4+i*2} 0 R'.encode() for i in range(len(pages)))+b'] >>')
+        obj(b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>')
+        for i,lines in enumerate(pages):
+            obj(f'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents {5+i*2} 0 R >>'.encode())
+            content=b'BT /F1 12 Tf 14 TL 24 750 Td\n'
+            for line in lines:
+                if line=='[vector]':continue
+                escaped=line.replace('\\','\\\\').replace('(','\\(').replace(')','\\)')
+                content+=b'('+escaped.encode()+b') Tj T*\n'
+            content+=b'ET\n'
+            if '[vector]' in lines:content+=b'20 300 m 120 300 l 120 450 l S\n'
+            obj(f'<< /Length {len(content)} >>\nstream\n'.encode()+content+b'endstream')
+        if padding:
+            offsets.append(f.tell())
+            f.write(f'{len(offsets)-1} 0 obj\n<< /Length {padding} >>\nstream\n'.encode())
+            f.seek(padding,1)
+            f.write(b'\nendstream\nendobj\n')
+        xref=f.tell()
+        f.write(f'xref\n0 {len(offsets)}\n0000000000 65535 f \n'.encode())
+        for off in offsets[1:]:f.write(f'{off:010} 00000 n \n'.encode())
+        f.write(f'trailer\n<< /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n'.encode())
+
+class BulkTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name);initialize(self.root)
+
+    def pack(self,id,qs):
+        source(self.root,id,'json',json.dumps({'schemaVersion':1,'questions':qs}).encode())
+        run(self.root,id)
+
+    def test_versions_conflicts_and_backup(self):
+        q=question(1)
+        self.pack('one',[q,q,dict(question(3),acceptedResponses=[])])
+        with connection(self.root) as db:
+            self.assertEqual(catalog(db,0,5),[])
+            self.assertEqual(publish(db,'one'),{'New':1,'Duplicate':1})
+        self.pack('two',[q,dict(q,acceptedResponses=['7'])])
+        with connection(self.root) as db:
+            self.assertEqual(db.execute("SELECT status FROM candidates WHERE job='two' AND n=2").fetchone()[0],'Conflicting key')
+            stage(db,'two',2,dict(q,acceptedResponses=['7']),{},verified=True)
+            db.commit()
+            self.assertEqual(publish(db,'two')['Updated'],1)
+            self.assertEqual(catalog(db,0,5,'Add')[0]['version'],2)
+            db.execute("UPDATE collections SET enabled=0 WHERE id='two'")
+            self.assertEqual(catalog(db,0,5)[0]['version'],1)
+        backup=self.root/'snapshot';initialize(backup);copy_snapshot(self.root,backup,False)
+        restored=self.root/'restored';initialize(restored);copy_snapshot(backup,restored,True)
+        with connection(restored) as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM revisions').fetchone()[0],2)
+            self.assertEqual(len(catalog(db,0,5)),1)
+
+    def test_pdf_boundaries_separate_keys_and_visual_review(self):
+        path=self.root/'test.pdf'
+        synthetic_pdf(path,[['Question ID: prose1','Section: Reading and Writing','Domain: Craft and Structure','Skill: Words in Context','Difficulty: medium','Passage: A short note.','','Another paragraph.','Question: Which word fits?','A. calm','B. hot'],['C. small','D. tall','Question ID: math1','Section: Math','Domain: Algebra','Skill: Linear functions','Difficulty: easy','Question: Read the graph of x squared.','[vector]'],['Question ID: math1','Correct Answer: 4','Rationale: Count the units.','Question ID: prose1','Correct Answer: A']])
+        source(self.root,'pdf','pdf',path);run(self.root,'pdf')
+        with connection(self.root) as db:
+            rows=list(db.execute('SELECT data,status FROM candidates ORDER BY n'))
+            self.assertEqual(len(rows),2)
+            prose=json.loads(rows[0][0]);math=json.loads(rows[1][0])
+            self.assertEqual(prose['sourcePages'],[1,2,3]);self.assertEqual(prose['correctOptionId'],'A')
+            self.assertEqual(prose['options'][-1]['text'],'tall')
+            self.assertEqual(math['acceptedResponses'],['4'])
+            self.assertEqual(rows[1][1],'Needs Review')
+
+    def test_resume_json_checkpoint(self):
+        qs=[question(i) for i in range(256)]
+        source(self.root,'retry','json',json.dumps({'schemaVersion':1,'questions':qs}).encode())
+        with connection(self.root) as db:
+            for n,q in enumerate(qs[:64],1):stage(db,'retry',n,q,{})
+            db.execute("UPDATE jobs SET processed=64,found=64 WHERE id='retry'")
+        run(self.root,'retry')
+        with connection(self.root) as db:self.assertEqual(publish(db,'retry'),{'New':256})
+
+if __name__=='__main__':unittest.main()

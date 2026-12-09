@@ -85,6 +85,8 @@ class ServerTests(unittest.TestCase):
 
 if __name__=='__main__':
     suite=unittest.defaultTestLoader.loadTestsFromTestCase(ServerTests)
+    from bulk_tests import BulkTests
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(BulkTests))
     if not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful():
         sys.exit(1)
     tests=sorted((ROOT/'tests/frontend').glob('*.test.js'))

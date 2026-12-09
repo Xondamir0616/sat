@@ -11,6 +11,9 @@ CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,name TEXT,kind TEXT,doc TEXT
  expected INTEGER,defaults TEXT,total INTEGER DEFAULT 0,processed INTEGER DEFAULT 0,found INTEGER DEFAULT 0,error TEXT DEFAULT '',heartbeat REAL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS pages(job TEXT,n INTEGER,text TEXT,visual INTEGER,PRIMARY KEY(job,n));
 CREATE TABLE IF NOT EXISTS candidates(job TEXT,n INTEGER,data TEXT,status TEXT,reason TEXT,PRIMARY KEY(job,n));
+CREATE TABLE IF NOT EXISTS staged_keys(job TEXT,n INTEGER,id TEXT,body TEXT,answer TEXT,signature TEXT,linked TEXT,PRIMARY KEY(job,n));
+CREATE INDEX IF NOT EXISTS staged_by_id ON staged_keys(job,id);
+CREATE INDEX IF NOT EXISTS staged_by_body ON staged_keys(job,body);
 CREATE INDEX IF NOT EXISTS candidates_status ON candidates(job,status,n);
 CREATE TABLE IF NOT EXISTS revisions(id TEXT,v INTEGER,body TEXT,answer TEXT,signature TEXT,data TEXT,PRIMARY KEY(id,v));
 CREATE INDEX IF NOT EXISTS by_body ON revisions(body);
@@ -32,8 +35,9 @@ def initialize(root):
     Path(root).mkdir(mode=0o700,parents=True,exist_ok=True)
     with connection(root) as db:db.executescript(SCHEMA)
 
-def classify(db,q):
+def classify(db,q,linked=None):
     id_,body,answer,signature=identities(q)
+    id_=linked or id_
     prev=db.execute('SELECT * FROM revisions WHERE id=? ORDER BY v DESC LIMIT 1',(id_,)).fetchone()
     if not prev:
         prev=db.execute('SELECT * FROM revisions WHERE body=? ORDER BY v DESC LIMIT 1',(body,)).fetchone()
@@ -42,14 +46,29 @@ def classify(db,q):
     if prev['signature']==signature:return 'Duplicate',prev['id'],prev['v']
     return 'Updated',prev['id'],prev['v']+1
 
-def stage(db,job,n,item,defaults,warnings=()):
+def stage(db,job,n,item,defaults,warnings=(),verified=False):
     q=canonical(item,defaults)
+    if verified:q['provenance']['reviewStatus']='reviewed'
     reasons=list(warnings)+validate(q)
     if len(json.dumps(q))>2_000_000:raise ValueError('Question exceeds 2 MB. Split the source at this item.')
     for a in q['assets'] if isinstance(q['assets'],list) else []:
-        if isinstance(a,dict) and not db.execute('SELECT 1 FROM images WHERE hash=?',(a.get('image',''),)).fetchone():
+        if isinstance(a,dict) and not db.execute('SELECT 1 FROM images WHERE hash=?',(str(a.get('image','')),)).fetchone():
             reasons.append('Unknown image')
-    status='Needs Review' if reasons else classify(db,q)[0]
+    status='Needs Review'
+    if reasons and 'Unsupported question type' in reasons:status='Unsupported'
+    if not reasons:
+        identity,body,answer,signature=identities(q)
+        previous=db.execute('SELECT linked FROM staged_keys WHERE job=? AND n=?',(job,n)).fetchone()
+        linked=previous[0] if previous else None
+        status=classify(db,q,linked)[0]
+        prior=db.execute('SELECT n,answer,signature FROM staged_keys WHERE job=? AND n<>? AND (id=? OR body=?) ORDER BY n LIMIT 1',(job,n,identity,body)).fetchone()
+        if prior and not verified:
+            if prior['answer']!=answer:
+                status='Conflicting key'
+                db.execute("UPDATE candidates SET status='Conflicting key' WHERE job=? AND n=? AND status IN ('New','Duplicate','Updated')",(job,prior['n']))
+            elif status=='New':status='Duplicate' if prior['signature']==signature else 'Updated'
+        if verified and status=='Conflicting key':status='Verified change'
+        db.execute('INSERT OR REPLACE INTO staged_keys VALUES (?,?,?,?,?,?,?)',(job,n,identity,body,answer,signature,linked))
     db.execute('INSERT OR REPLACE INTO candidates VALUES (?,?,?,?,?)',(job,n,json.dumps(q,ensure_ascii=False),status,'; '.join(reasons)))
 
 def publish(db,job):
@@ -59,7 +78,8 @@ def publish(db,job):
     db.execute('INSERT OR IGNORE INTO collections(id,name) VALUES (?,?)',(job,j['name']))
     counts={}
     for row in db.execute("SELECT n,data,status FROM candidates WHERE job=? AND status IN ('New','Updated','Duplicate','Verified change') ORDER BY n",(job,)):
-        q=json.loads(row['data']);status,id_,version=classify(db,q)
+        q=json.loads(row['data']);link=db.execute('SELECT linked FROM staged_keys WHERE job=? AND n=?',(job,row['n'])).fetchone()
+        status,id_,version=classify(db,q,link[0] if link else None)
         if status=='Conflicting key' and row['status']=='Verified change':status='Updated'
         counts[status]=counts.get(status,0)+1
         if status!='Conflicting key':
@@ -67,7 +87,8 @@ def publish(db,job):
                 _,body,answer,sig=identities(q)
                 q.update(id=id_,version=version,collection=job)
                 db.execute('INSERT INTO revisions VALUES (?,?,?,?,?,?)',(id_,version,body,answer,sig,json.dumps(q,ensure_ascii=False)))
-                db.execute('INSERT INTO search VALUES (?,?,?)',(id_,version,' '.join([q['stem'],q['passage'],q['skill'],q.get('originalId','')])))
+                db.execute('INSERT INTO search VALUES (?,?,?)',(id_,version,' '.join([q['stem'],q['passage'],q['skill'],q.get('originalId') or ''])))
+            db.execute('UPDATE staged_keys SET linked=? WHERE job=? AND n=?',(id_,job,row['n']))
             db.execute('INSERT INTO members VALUES (?,?,?) ON CONFLICT(collection,id) DO UPDATE SET v=max(v,excluded.v)',(job,id_,version))
         db.execute('UPDATE candidates SET status=? WHERE job=? AND n=?',(status if status=='Conflicting key' else 'Added ('+status+')',job,row['n']))
     db.execute("UPDATE jobs SET state='published' WHERE id=?",(job,))

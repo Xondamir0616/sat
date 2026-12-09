@@ -1,12 +1,13 @@
 import { el, box, btn, title } from '../core/ui.js';
 
 export function view({ bank, state, params, start, lessons }) {
-  const available = Object.keys(lessons).filter((skill) => bank.some((q) => q.skill === skill));
+  const available = [...new Set(bank.map(q=>q.skill))].sort((a,b)=>Number(!lessons[a])-Number(!lessons[b]));
   const skill = available.includes(params.get('skill')) ? params.get('skill') : available[0];
-  const [method, example] = lessons[skill];
+  const [method, example] = lessons[skill] || [];
   const pool = bank.filter((q) => q.skill === skill);
   const section = pool[0].section;
-  const unseen = pool.filter((q) => !state.attempts.some((a) => a.questionId === q.id));
+  const seen=new Set(state.attempts.map(a=>a.questionId));
+  const unseen=pool.filter(q=>!seen.has(q.id));
   const link = (name) => '#/trainer?skill=' + encodeURIComponent(name);
   const topics = available.filter((name) => bank.some((q) => q.section === section && q.skill === name));
   const sections = box(
@@ -44,8 +45,8 @@ export function view({ bank, state, params, start, lessons }) {
     { class: 'card lesson' },
     el('span', { class: 'eyebrow' }, pool[0].domain),
     el('h2', {}, skill),
-    el('p', { class: 'method' }, method),
-    box('worked', el('h3', {}, 'Worked example'), el('p', { class: 'reading' }, example)),
+    method ? el('p', { class: 'method' }, method):null,
+    example ? box('worked', el('h3', {}, 'Worked example'), el('p', { class: 'reading' }, example)):null,
     box(
       'lessonActions',
       btn('Practice this skill', () => start(unseen.length ? unseen : pool, 'practice'), true),

@@ -25,7 +25,8 @@ def normalize(text):
 def text(value):
     return value.strip() if isinstance(value,str) else ''
 def canonical(q,defaults):
-    q=dict(q)
+    allowed=('id','originalId','assessment','section','domain','skill','difficulty','passage','stem','assets','explanation','hints','distractorExplanations','sourcePages','type','options','acceptedResponses','correctOptionId')
+    q={key:q[key] for key in allowed if key in q}
     for field in ('section','domain','skill','difficulty'):
         q[field]=text(q.get(field)) or text(defaults.get(field))
     if slug(q['section']) in ('reading-writing','reading-and-writing','rw','r-w'):
@@ -35,7 +36,7 @@ def canonical(q,defaults):
     skill_id=ALIASES.get(slug(q['skill']),slug(q['skill']))
     d,skill=SKILLS.get(skill_id,('',q['skill']))
     q['skill']=skill
-    domain_id=slug(q['domain']).replace('problem-solving-and-data-analysis','problem-solving-and-data-analysis')
+    domain_id=slug(q['domain'].replace('&','and'))
     q['domain']=DOMAIN_IDS.get(domain_id,q['domain']) if q['domain'] else d
     if q['domain'] in TAXONOMY and not q['section']:
         q['section']=SECTIONS[int(list(TAXONOMY).index(q['domain'])>=4)]
@@ -46,7 +47,8 @@ def canonical(q,defaults):
     q.setdefault('assets',[]);q.setdefault('hints',[]);q.setdefault('explanation',{})
     q['provenance']={'kind':'local import','author':defaults.get('name','Personal collection'),'license':'Private study','reviewStatus':'draft'}
     raw_id=text(q.get('originalId') or q.get('id'))
-    if raw_id:q['originalId']=raw_id
+    q['originalId']=raw_id
+    q.pop('id', None)
     return q
 def validate(q):
     issues=[]
@@ -54,13 +56,16 @@ def validate(q):
     if domain not in TAXONOMY or q['skill'] not in TAXONOMY.get(domain,[]) or section!=SECTIONS[int(domain in list(TAXONOMY)[4:])]:
         issues.append('Unknown or inconsistent section, domain or skill')
     if q['difficulty'] not in ('easy','medium','hard'):issues.append('Unknown difficulty')
+    if len(q['stem'])>6000 or len(q['passage'])>12000:issues.append('Verify and split overlong question text')
     if not q['stem']:issues.append('Missing question')
     if not isinstance(q['explanation'],dict) or any(not isinstance(v,str) for v in q['explanation'].values()):issues.append('Invalid explanation')
-    if not isinstance(q['hints'],list) or not all(isinstance(h,str) for h in q['hints']):issues.append('Invalid hints')
+    if 'distractorExplanations' in q and (not isinstance(q['distractorExplanations'],dict) or any(k not in list('ABCD') or not text(v) for k,v in q['distractorExplanations'].items())):issues.append('Invalid distractor explanation')
+    if not isinstance(q.get('sourcePages',[]),list) or not all(type(v) is int and v>0 for v in q.get('sourcePages',[])):issues.append('Invalid source page references')
+    if not isinstance(q['hints'],list) or not all(text(h) and len(h)<=6000 for h in q['hints']):issues.append('Invalid hints')
     if not isinstance(q['assets'],list) or any(not isinstance(a,dict) or not re.fullmatch('[a-f0-9]{64}',str(a.get('image',''))) or not text(a.get('alt')) for a in q['assets']):issues.append('Unsupported asset')
     if q.get('type')=='mcq':
         opts=q.get('options')
-        if not isinstance(opts,list) or len(opts)!=4 or any(not isinstance(o,dict) or o.get('id')!=k or not text(o.get('text')) for o,k in zip(opts or [],'ABCD')):
+        if not isinstance(opts,list) or len(opts)!=4 or any(not isinstance(o,dict) or o.get('id')!=k or not text(o.get('text')) or len(o['text'])>6000 for o,k in zip(opts or [],'ABCD')):
             issues.append('Expected four distinct labeled choices')
         elif len({normalize(o['text']) for o in opts})!=4:issues.append('Repeated choices')
         if q.get('correctOptionId') not in list('ABCD'):issues.append('Missing or invalid answer key')

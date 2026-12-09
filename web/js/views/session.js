@@ -64,7 +64,7 @@ export function view({ state, bank, save, go, start, render, signal }) {
     return root;
   }
   const feedback = !!s.submitted[i],
-    immediate = ['practice', 'review'].includes(s.mode);
+    immediate = ['practice', 'review','smart'].includes(s.mode);
   let activeSince = document.visibilityState === 'visible' ? performance.now() : null;
   function elapsed() {
     if (activeSince === null) return 0;

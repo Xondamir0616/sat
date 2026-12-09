@@ -206,17 +206,17 @@ def handle(h):
                         if not j or j['state'] not in ('preview','published') or not old:raise ValueError('Candidate is unavailable')
                         q=body['question']
                         original=json.loads(old[0])
-                        for k in ('originalId','sourcePages'):q[k]=original.get(k)
-                        stage(db,job,n,q,dict(json.loads(j['defaults']),name=j['name']))
-                        if body.get('verified') is True:
-                            db.execute("UPDATE candidates SET status='Verified change' WHERE job=? AND n=? AND status='Conflicting key'",(job,n))
+                        for k in ('originalId','sourcePages'):
+                            if k in original:q[k]=original[k]
+                            else:q.pop(k,None)
+                        stage(db,job,n,q,dict(json.loads(j['defaults']),name=j['name']),verified=body.get('verified') is True)
                         result={}
                     elif op=='toggle':
                         db.execute('UPDATE collections SET enabled=? WHERE id=?',(int(body.get('enabled') is True),job));result={}
                     elif op=='remove':
                         j=db.execute('SELECT state,doc FROM jobs WHERE id=?',(job,)).fetchone()
                         if not j or j['state'] in ('queued','running'):raise ValueError('Pause the import first')
-                        for table in ('pages','candidates','jobs','members','collections'):
+                        for table in ('pages','candidates','staged_keys','jobs','members','collections'):
                             col={'jobs':'id','collections':'id','members':'collection'}.get(table,'job')
                             db.execute('DELETE FROM '+table+' WHERE '+col+'=?',(job,))
                         db.commit()

@@ -88,7 +88,7 @@ export function validateBackup(data, taxonomy, base) {
     check(
       obj(t) &&
         typeof t.id === 'string' &&
-        ['practice', 'timed', 'diagnostic', 'review'].includes(t.mode) &&
+        ['practice', 'timed', 'diagnostic', 'review','smart'].includes(t.mode) &&
         list(t.questions) &&
         Number.isInteger(t.index) &&
         t.index >= 0 &&

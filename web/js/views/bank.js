@@ -1,7 +1,9 @@
 import { el, box, btn, label, select, title, download } from '../core/ui.js';
+import { smartSet } from '../core/smart.js';
+import { request, summaries } from '../core/library.js';
 import { questionEditor } from './question-editor.js';
 import { day, key } from '../core/model.js';
-export function view({ route, bank, params, state, start, save, taxonomy, all, go, toast }) {
+export function view({ route, bank, params, state, start, save, taxonomy, all, go, toast, signal }) {
   const diag = route === 'diagnostic';
   const root = box(
     'stack',
@@ -15,9 +17,14 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
   const filters = box('bar filters'),
     list = box('stack'),
     summary = el('p'),
-    count = el('input', { type: 'number', min: 1, max: 100, value: diag ? 8 : 5 });
+    count = el('input', { type: 'number', min: 1, value: diag ? 8 : 5 });
   const controls = {};
   const seen = new Set(state.attempts.map((a) => a.questionId));
+  const incorrect=new Set(state.attempts.filter(a=>!a.isCorrect).map(a=>a.questionId));
+  const marked=new Set(state.marks);
+  const source=el('select',{},el('option',{value:''},'All sources'),el('option',{value:'local'},'Built-in and individually added'));
+  source.onchange=()=>{page=0;refresh();};
+  request('collections').then(rows=>{if(!signal.aborted)for(const c of rows.filter(c=>c.enabled))source.append(el('option',{value:c.id},c.name));}).catch(e=>toast(e.message));
   const options = {
     section: ['Reading and Writing', 'Math'],
     domain: [...new Set(bank.map((q) => q.domain))],
@@ -30,28 +37,40 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
     controls[k] = select(['All', ...values], params.get(k) || 'All', refresh);
     filters.append(label(k[0].toUpperCase() + k.slice(1), controls[k]));
   }
-  const search = el('input', { type: 'search', placeholder: 'Search questions', oninput: refresh });
-  const mode = select(['practice', 'timed'], params.get('mode') === 'timed' ? 'timed' : 'practice');
-  let visibleCount = 40;
+  const search = el('input', { type: 'search', placeholder: 'Search questions', oninput: searchChanged });
+  const mode = select(['practice', 'timed','smart'], params.get('mode') === 'timed' ? 'timed' : 'practice');
+  const ratio=el('input',{type:'number',min:0,max:100,value:50}),cap=el('input',{type:'number',min:1,value:20});
+  const smart=box('bar filters',label('Math share (%)',ratio),label('Daily Smart Practice limit',cap));
+  smart.hidden=true;mode.onchange=()=>smart.hidden=mode.value!=='smart';
+  let page=0,matchIds=new Set(),searchTicket=0,debounce;
+  function searchChanged(){
+    page=0;const ticket=++searchTicket;const term=search.value.trim();matchIds=new Set();refresh();
+    clearTimeout(debounce);
+    if(term)debounce=setTimeout(async()=>{
+      try{const hits=await summaries(term);if(!signal.aborted && ticket===searchTicket){matchIds=new Set(hits.map(q=>q.id));refresh();}}
+      catch(e){toast(e.message);}
+    },180);
+  }
   function refresh() {
     const status = controls.status.value;
     pool = bank.filter((q) => {
-      const a = state.attempts.filter((x) => x.questionId === q.id);
+
       return (
         (!diag || !seen.has(q.id)) &&
+        (!source.value || (source.value==='local'?!q.bulk:q.sources?.includes(source.value))) &&
         Object.keys(options)
           .filter((k) => k !== 'status')
           .every((k) => controls[k].value === 'All' || q[k] === controls[k].value) &&
         (status === 'All' ||
-          (status === 'Unseen' && !a.length) ||
-          (status === 'Attempted' && a.length) ||
-          (status === 'Incorrect' && a.some((x) => !x.isCorrect)) ||
-          (status === 'Bookmarked' && state.marks.includes(key(q))) ||
+          (status === 'Unseen' && !seen.has(q.id)) ||
+          (status === 'Attempted' && seen.has(q.id)) ||
+          (status === 'Incorrect' && incorrect.has(q.id)) ||
+          (status === 'Bookmarked' && marked.has(key(q))) ||
           (status === 'Due' && state.errors[key(q)]?.due <= day(Date.now()))) &&
-        [q.skill, q.domain, q.stem, q.passage]
+        (matchIds.has(q.id) || [q.skill, q.domain, q.stem, q.passage]
           .join(' ')
           .toLowerCase()
-          .includes(search.value.toLowerCase())
+          .includes(search.value.trim().toLowerCase()))
       );
     });
     summary.textContent =
@@ -59,8 +78,10 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
       ' matching questions · ' +
       pool.filter((q) => q.provenance.reviewStatus === 'draft').length +
       ' awaiting independent review';
+    count.max=Math.max(1,pool.length);
+    page=Math.min(page,Math.max(0,Math.ceil(pool.length/40)-1));
     list.replaceChildren(
-      ...pool.slice(0, visibleCount).map((q) =>
+      ...pool.slice(page*40, (page+1)*40).map((q) =>
         box(
           'questionRow spread',
           box(
@@ -79,7 +100,7 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
                 (seen.has(q.id) ? ' · seen' : ''),
             ),
           ),
-          btn(state.marks.includes(key(q)) ? 'Unbookmark' : 'Bookmark', () =>
+          btn(marked.has(key(q)) ? 'Unbookmark' : 'Bookmark', () =>
             save((s) => {
               const id = key(q);
               s.marks = s.marks.includes(id) ? s.marks.filter((x) => x !== id) : [...s.marks, id];
@@ -88,18 +109,18 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
         ),
       ),
     );
-    if (pool.length > visibleCount)
-      list.append(
-        btn('Show more questions', () => {
-          visibleCount += 40;
-          refresh();
-        }),
-      );
+    if(pool.length>40)list.append(box('bar',page?btn('Previous page',()=>{page--;refresh();}):null,
+      el('span',{},'Page '+(page+1)+' of '+Math.ceil(pool.length/40)),(page+1)*40<pool.length?btn('Next page',()=>{page++;refresh();}):null));
+
   }
   function launch() {
     if (!count.reportValidity()) return;
     let selected = pool;
-    if (diag) {
+    if(!diag && mode.value==='smart') {
+      if(!ratio.reportValidity()||!cap.reportValidity())return;
+      selected=smartSet(pool,state.attempts,Number(count.value),Number(ratio.value),Number(cap.value));
+      if(!selected.length){toast('Daily limit reached or no matching questions.');return;}
+    } else if (diag) {
       const buckets = Object.groupBy
         ? Object.groupBy(pool, (q) => q.domain)
         : pool.reduce((g, q) => {
@@ -117,6 +138,7 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
     box(
       'card stack',
       label('Search', search),
+      label('Source', source),
       el(
         'details',
         { class: 'filterPanel', open: [...params.keys()].some((k) => k in controls) },
@@ -129,15 +151,15 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
         diag ? null : label('Mode', mode),
         btn(diag ? 'Begin diagnostic' : 'Start set', launch, true),
       ),
-      summary,
+      smart,summary,
     ),
     list,
     el(
       'details',
       { class: 'importPanel' },
-      el('summary', {}, 'Share this selection'),
+      el('summary', {}, 'Share locally authored questions'),
       btn('Download questions', () =>
-        download('sat-question-pack.json', { schemaVersion: 1, questions: pool }),
+        download('sat-question-pack.json', { schemaVersion: 1, questions: pool.filter(q=>!q.bulk) }),
       ),
     ),
   );
