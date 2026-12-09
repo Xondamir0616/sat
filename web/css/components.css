@@ -12,7 +12,7 @@ aside {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 28px 18px 24px;
+  padding: 20px 18px 14px;
   font-weight: 750;
   letter-spacing: -0.04em;
   font-size: 18px;
@@ -61,17 +61,11 @@ nav a:hover,
   padding: 15px 13px 5px;
   color: var(--text-2);
 }
-footer {
-  margin-top: auto;
-  padding: 22px;
-  color: var(--text-2);
-  font-size: 12px;
-}
 .workspace {
   margin-left: 222px;
 }
 header {
-  height: 66px;
+  height: 54px;
   padding: 0 4%;
   border-bottom: 1px solid var(--line-2);
   display: flex;
@@ -95,8 +89,8 @@ kbd {
   margin-left: 8px;
 }
 main {
-  padding: 36px 4.5% 80px;
-  max-width: 1440px;
+  padding: 24px clamp(16px, 4vw, 62px) 60px;
+  max-width: 1260px;
   margin: auto;
 }
 .card,
@@ -105,12 +99,15 @@ main {
   background: var(--surface);
   border: 1px solid var(--line-2);
   border-radius: 12px;
-  padding: 22px;
+  padding: 18px;
 }
 .grid {
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+.stack > button {
+  justify-self: start;
 }
 .stack {
   display: grid;
@@ -142,9 +139,7 @@ main {
 }
 .metric strong {
   display: block;
-  font:
-    36px/1.45 Georgia,
-    serif;
+  font: 650 28px/1.35 var(--font-ui);
 }
 .metric small {
   font: 11px var(--font-mono);
@@ -179,10 +174,14 @@ dialog::backdrop {
   display: none;
 }
 .icon {
-  width: 21px;
-  display: inline-grid;
-  place-items: center;
-  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .filters {
   align-items: end;
@@ -190,4 +189,14 @@ dialog::backdrop {
 .filters label {
   flex: 1;
   min-width: min(150px, 100%);
+}
+.stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+.filters label {
+  grid-template-columns: minmax(0, 1fr);
+}
+.filters select {
+  width: 100%;
+  min-width: 0;
 }

@@ -8,4 +8,4 @@
 
 ## Delivered slice and next PR
 
-The learning loop is implemented with 24 draft questions, 16 short lessons and eight domains. Next PR: independently review and version the starter pack, cover the rest of the official skill taxonomy, and add a reviewed single-module form with a reloadable deadline and locked results. Acceptance: documented reviewer evidence, fixed unique items, once-only expiry and a Chromium/Firefox module-completion test. After that, extend to section and full branching forms once separately reserved pools reach 81 RW and 66 Math. Remaining extensions include richer assets and rounding policies, multiple hint stages, diagnostic trend reports, exam navigation aids and opt-in AI.
+The current release has 80 draft questions, full-screen timed module practice, a four-module rehearsal, conditional full-form routing, a local PDF editor and optional local AI explanations. The next content milestone is independent review and allocation of 147 distinct questions to reserved exam pools.

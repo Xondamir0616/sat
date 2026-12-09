@@ -7,7 +7,8 @@ DEST = ROOT / 'dist' / 'SAT-Training-Lab.zip'
 FILES = [
     '.env.example', 'AGENTS.md', 'CONTRIBUTING.md', 'README.md', 'START.bat',
     'RUN-TESTS.bat', 'launch.sh', 'package.json', 'packaging/build_windows.py',
-    'server/server.py', 'tests/browser_smoke.py', 'tests/run_tests.py',
+    'server/server.py', 'server/study_tools.py', 'server/pdf_worker.py', 'server/vendor/pdf-reader.zip',
+    'packaging/vendor_pdf.py', 'tests/exam_browser.py', 'tests/browser_smoke.py', 'tests/run_tests.py',
     'web/index.html', 'web/data/questions.json', 'web/data/lessons.json',
     'web/data/taxonomy.json',
 ]

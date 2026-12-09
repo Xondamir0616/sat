@@ -15,6 +15,7 @@ export const initial = () => ({
   errors: {},
   marks: [],
   session: null,
+  exam: null,
   scores: [],
 });
 export const key = (q) => q.id + '@' + q.version;
@@ -96,6 +97,8 @@ export function validatePack(pack, taxonomy, existing = []) {
       !text(q.provenance.kind)
     )
       fail('Invalid provenance.');
+    if (q.tags !== undefined && (!Array.isArray(q.tags) || !q.tags.every(text)))
+      fail('Invalid question tags.');
     if (!Array.isArray(q.assets) || q.assets.length) fail('This edition supports text-only packs.');
     if (q.type === 'mcq') {
       if (

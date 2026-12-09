@@ -16,13 +16,15 @@
     <aside>
       <div class="brand"><span class="logo">∿</span><span>SAT Training Lab</span></div>
       <nav aria-label="Workspace"></nav>
-      <footer>Unofficial practice tool</footer>
     </aside>
     <div class="workspace">
       <header>
         <button id="menu" aria-label="Toggle navigation">☰</button
-        ><span>Workspace <b>/</b> <strong id="crumb">Overview</strong></span
-        ><button id="search">Find a page <kbd>Ctrl K</kbd></button>
+        ><span>Workspace <b>/</b> <strong id="crumb">Overview</strong></span>
+        <div class="modeSwitch" aria-label="Workspace mode">
+          <a href="#/dashboard" id="studyMode">Study mode</a><a href="#/exam" id="examMode">Exam mode</a>
+        </div>
+        <button id="search">Find a page <kbd>Ctrl K</kbd></button>
       </header>
       <p id="warning" role="alert" hidden></p>
       <main id="main" tabindex="-1">Opening your workspace…</main>

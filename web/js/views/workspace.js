@@ -44,11 +44,18 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
         el('span', { class: 'eyebrow' }, 'Your next session'),
         el('h2', {}, action),
         el('p', {}, reason),
-        btn(action + '  →', () => go(path)),
+        btn(
+          (path === 'session'
+            ? 'Continue session'
+            : path === 'errors'
+              ? 'Open Error Lab'
+              : 'Choose questions') + '  →',
+          () => go(path),
+        ),
         diagram(),
       ),
       box(
-        'grid',
+        'statStrip',
         metric('Practice bank', bank.length, 'Original and imported questions'),
         metric('Due for review', due.length, 'Ready to revisit today'),
         metric(
@@ -240,84 +247,119 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
     );
   }
   if (route === 'planner') {
-    const minutes = select(['10', '20', '30', '45', '60'], String(settings.minutes), (v) =>
-      save((d) => (d.settings.minutes = Number(v))),
+    const minutes = el(
+      'div',
+      { class: 'segments', role: 'group', 'aria-label': 'Available minutes' },
+      [10, 20, 30, 45, 60].map((n) =>
+        el(
+          'button',
+          {
+            'aria-pressed': String(settings.minutes === n),
+            onclick: () =>
+              save((d) => {
+                d.settings.minutes = n;
+              }),
+          },
+          n + ' min',
+        ),
+      ),
     );
     const rest = settings.rest === today,
       limit = Math.max(1, Math.floor(settings.minutes / 2));
+    const week = Array.from({ length: 7 }, (_, i) => {
+      const date = new Date(now);
+      date.setDate(date.getDate() - 6 + i);
+      const count = attempts.filter((a) => day(a.attemptedAt) === day(date)).length;
+      return box(
+        'studyDay',
+        el('small', {}, date.toLocaleDateString('en', { weekday: 'narrow' })),
+        el(
+          'span',
+          {
+            class: count ? 'activeDay' : '',
+            title: day(date) + ' · ' + count + ' attempts',
+            'aria-label': day(date) + ' · ' + count + ' attempts',
+          },
+          String(count),
+        ),
+      );
+    });
     return box(
       'stack',
-      title('Study planner', 'Set aside time that fits today. Missed days add no extra work.'),
-      box(
-        'card stack',
-        label('Available minutes', minutes),
-        el('h2', {}, rest ? 'Rest day' : action),
-        el('p', {}, rest ? 'Your next session will be here when you return.' : reason),
-        rest ? null : btn('Open recommended activity', () => go(path), true),
-        rest
-          ? null
-          : btn('Start a ' + settings.minutes + '-minute plan', () => {
-              if (state.session && !state.session.done) {
-                go('session');
-                return;
-              }
-              if (due.length) {
-                start(
-                  due.slice(0, limit).map((e) => e.question),
-                  'review',
-                );
-                return;
-              }
-              const skill = new URLSearchParams(path.split('?')[1]).get('skill');
-              const fresh = bank.filter((q) => !attempts.some((a) => a.questionId === q.id));
-              const pool = skill ? fresh.filter((q) => q.skill === skill) : fresh;
-              start((pool.length ? pool : bank).slice(0, limit), 'practice');
-            }),
-        btn(rest ? 'Return to plan' : 'Take today off', () =>
-          save((d) => (d.settings.rest = rest ? '' : today)),
-        ),
+      title(
+        'Study planner',
+        new Date(now).toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' }),
       ),
-      el(
-        'a',
-        {
-          href: 'https://bluebook.collegeboard.org/students/practice',
-          target: '_blank',
-          rel: 'noreferrer',
-        },
-        'Official Bluebook practice tests ↗',
+      box(
+        'plannerGrid',
+        box(
+          'card plan stack',
+          el('span', { class: 'eyebrow' }, 'Today’s session'),
+          el('h2', {}, rest ? 'Rest day' : action),
+          el('p', {}, rest ? 'Your next session will be here when you return.' : reason),
+          rest ? null : minutes,
+          rest
+            ? null
+            : btn(
+                'Start a ' + settings.minutes + '-minute plan',
+                () => {
+                  if (state.session && !state.session.done) {
+                    go('session');
+                    return;
+                  }
+                  if (due.length) {
+                    start(
+                      due.slice(0, limit).map((e) => e.question),
+                      'review',
+                    );
+                    return;
+                  }
+                  const skill = new URLSearchParams(path.split('?')[1]).get('skill');
+                  const fresh = bank.filter((q) => !attempts.some((a) => a.questionId === q.id));
+                  const pool = skill ? fresh.filter((q) => q.skill === skill) : fresh;
+                  start((pool.length ? pool : bank).slice(0, limit), 'practice');
+                },
+                true,
+              ),
+          btn(rest ? 'Return to plan' : 'Take today off', () =>
+            save((d) => (d.settings.rest = rest ? '' : today)),
+          ),
+        ),
+        box(
+          'card plannerWeek',
+          el('h2', {}, 'Last 7 days'),
+          el('p', {}, 'Questions attempted each day'),
+          box('week', week),
+          box(
+            'domain',
+            el('span', {}, 'Test date'),
+            el(
+              'strong',
+              {},
+              new Date(settings.target + 'T12:00:00').toLocaleDateString('en', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+              }),
+            ),
+          ),
+          box(
+            'domain',
+            el('span', {}, 'Due for review'),
+            el('a', { href: '#/errors' }, String(due.length)),
+          ),
+          el(
+            'a',
+            {
+              href: 'https://bluebook.collegeboard.org/students/practice',
+              target: '_blank',
+              rel: 'noreferrer',
+            },
+            'Official Bluebook practice tests ↗',
+          ),
+        ),
       ),
     );
   }
-  const checked = bank.filter((q) => q.provenance.reviewStatus !== 'draft');
-  return box(
-    'stack',
-    title('Exam simulator', 'Digital SAT structure and independent form availability.'),
-    box(
-      'card stack',
-      el('h2', {}, 'Full-length simulation unavailable'),
-      el(
-        'p',
-        {},
-        'An independent form needs 81 Reading and Writing and 66 Math questions in dedicated, reviewed pools. This edition has 0 assigned exam questions; all ' +
-          bank.length +
-          ' bank questions are for learning.',
-      ),
-      el(
-        'small',
-        {},
-        checked.length + ' bank questions marked reviewed or published · 147 exam items still needed',
-      ),
-    ),
-    box(
-      'grid',
-      metric('Reading and Writing', '2 × 27', '32 minutes per module'),
-      metric('Math', '2 × 22', '35 minutes per module'),
-      metric('Section break', '10 min', '134 active minutes total'),
-    ),
-    box(
-      'card',
-      el('p', {}, 'Timed practice uses your training bank and withholds feedback until the set ends.'),
-      btn('Open timed practice', () => go('bank?mode=timed'), true),
-    ),
-  );
+  throw Error('Unknown workspace page.');
 }

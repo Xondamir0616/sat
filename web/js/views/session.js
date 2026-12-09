@@ -1,4 +1,5 @@
 import { el, box, btn, label, select, title } from '../core/ui.js';
+import { tutor } from '../core/tutor.js';
 import { mathTools } from '../core/math-tools.js';
 import { key, record } from '../core/model.js';
 import { configureSound, sound } from '../core/sound.js';
@@ -56,6 +57,7 @@ export function view({ state, bank, save, go, start, render, signal }) {
               (a.response || '—'),
           ),
           el('p', {}, a.question.explanation[lang]),
+          tutor(a.question, lang, signal),
         ),
       );
     return root;
@@ -266,6 +268,7 @@ export function view({ state, bank, save, go, start, render, signal }) {
         el('h3', {}, !a.response ? 'Skipped' : a.isCorrect ? 'Correct' : 'Review this answer'),
         el('strong', {}, 'Answer: ' + (q.correctOptionId || q.acceptedResponses.join(', '))),
         el('p', {}, q.explanation[lang]),
+        tutor(q, lang, signal),
         q.type === 'mcq'
           ? el(
               'details',

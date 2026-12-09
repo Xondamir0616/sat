@@ -87,3 +87,55 @@ test('offline calculator accepts signed operands and handles invalid operations'
   ])
     assert.throws(() => arithmetic(...args));
 });
+test('exam lengths, branching, break, locking and one-time grading', async () => {
+  const { createExam, finishModule, continueExam } = await import('../../web/js/core/exam.js');
+  const bank = all;
+  for (const section of [0, 1]) {
+    const size = [27, 22][section],
+      d = initial();
+    d.exam = createExam(bank, [], { kind: 'module', section, count: size }, 'test', 1000, () => 0.2);
+    const m = d.exam.modules[0];
+    assert.equal(new Set(m.questions.map((q) => q.id)).size, size);
+    assert.equal(m.deadline, 1000 + [32, 35][section] * 60000);
+    finishModule(d, m.deadline);
+    finishModule(d, m.deadline + 1);
+    assert.equal(d.attempts.length, size);
+  }
+  assert.throws(() => createExam(bank, [], { kind: 'full' }, 'f', 0));
+  const fixture = [];
+  for (const [section, size] of [
+    ['Reading and Writing', 27],
+    ['Math', 22],
+  ]) {
+    for (const tag of ['exam-first', 'exam-standard', 'exam-challenge'])
+      for (let n = 0; n < size; n++) {
+        const q = structuredClone(bank.find((q) => q.section === section));
+        q.id = 'fixture-' + fixture.length;
+        q.tags = [tag];
+        q.provenance.reviewStatus = 'reviewed';
+        fixture.push(q);
+      }
+  }
+  const d = initial();
+  d.exam = createExam(fixture, [], { kind: 'full' }, 'full', 1000, () => 0.25);
+  finishModule(d, 2000);
+  continueExam(d.exam, 3000);
+  assert.equal(d.exam.modules[1].questions[0].tags[0], 'exam-standard');
+  finishModule(d, 5000);
+  continueExam(d.exam, 6000);
+  assert.equal(d.exam.phase, 'break');
+  continueExam(d.exam, 605000);
+  let m = d.exam.modules.at(-1);
+  m.questions.forEach((q, i) => (m.answers[i] = q.correctOptionId || q.acceptedResponses[0]));
+  finishModule(d, 606000);
+  continueExam(d.exam, 607000);
+  assert.equal(d.exam.modules.at(-1).questions[0].tags[0], 'exam-challenge');
+  assert.equal(d.attempts.length, 0);
+  finishModule(d, 608000);
+  assert.equal(d.attempts.length, 98);
+  assert.equal(new Set(d.attempts.map((a) => a.questionId)).size, 98);
+  assert.deepEqual(
+    validateBackup({ app: 'sat-training-lab', version: 1, state: d }, taxonomy, fixture),
+    d,
+  );
+});

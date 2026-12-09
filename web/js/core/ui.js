@@ -11,7 +11,10 @@ export const box = (cls, ...xs) => el('div', { class: cls }, ...xs);
 export const btn = (label, fn, primary = false) =>
   el('button', { class: primary ? 'primary' : '', onclick: fn }, label);
 export const title = (name, desc) => box('intro', el('h1', {}, name), el('p', {}, desc));
-export const label = (name, input) => el('label', {}, name, input);
+export function label(name, input) {
+  input.setAttribute('aria-label', name);
+  return el('label', {}, name, input);
+}
 export function select(values, value, change) {
   const node = el(
     'select',

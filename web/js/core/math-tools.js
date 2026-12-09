@@ -27,7 +27,7 @@ export function arithmetic(a, op, b) {
   if (!Number.isFinite(result)) throw Error('This operation has no finite real result.');
   return Number(result.toPrecision(12));
 }
-export function mathTools() {
+export function mathTools(glossary = true) {
   const a = el('input', { type: 'number', step: 'any' }),
     b = a.cloneNode(),
     op = select(['+', '−', '×', '÷', '^'], '+'),
@@ -56,12 +56,14 @@ export function mathTools() {
         {},
         'Circle: A = πr², C = 2πr. Triangle: A = bh/2. Cylinder: V = πr²h. Right triangle: a² + b² = c².',
       ),
-      el('h3', {}, 'Math glossary · EN / RU'),
-      el(
-        'p',
-        {},
-        'Slope — угловой коэффициент. Intercept — отрезок, отсекаемый на оси. Radius — радиус. Area — площадь. Volume — объём. Ratio — отношение. Rate — скорость изменения. Mean — среднее арифметическое.',
-      ),
+      glossary ? el('h3', {}, 'Math glossary · EN / RU') : null,
+      glossary
+        ? el(
+            'p',
+            {},
+            'Slope — угловой коэффициент. Intercept — отрезок, отсекаемый на оси. Radius — радиус. Area — площадь. Volume — объём. Ratio — отношение. Rate — скорость изменения. Mean — среднее арифметическое.',
+          )
+        : null,
     ),
   );
 }

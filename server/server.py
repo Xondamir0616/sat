@@ -2,6 +2,10 @@
 import argparse
 import functools
 import os
+import json
+import time
+import threading
+from study_tools import explain, extract_pdf
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -17,6 +21,47 @@ class Handler(SimpleHTTPRequestHandler):
             return False
         origin = self.headers.get('Origin')
         return origin is None or origin == 'http://' + self.headers['Host']
+
+    def do_POST(self):
+        if not self.allowed() or self.headers.get('Origin') != 'http://' + self.headers.get('Host',''):
+            self.send_error(403)
+            return
+        routes = {'/api/pdf/text': ('application/pdf', 8*1024*1024), '/api/ai/tutor': ('application/json', 48000)}
+        if self.path not in routes:
+            self.send_error(404)
+            return
+        mime,limit=routes[self.path]
+        if self.headers.get_content_type()!=mime:
+            self.send_error(415)
+            return
+        try:
+            size=int(self.headers.get('Content-Length','-1'))
+        except ValueError:
+            size=-1
+        if not 0<size<=limit:
+            self.send_error(413)
+            return
+        with self.server.request_lock:
+            now=time.monotonic()
+            recent=[t for t in self.server.study_requests if now-t<60]
+            if len(recent)>=12:
+                self.send_error(429)
+                return
+            self.server.study_requests=recent+[now]
+        try:
+            body=self.rfile.read(size)
+            result=extract_pdf(body) if mime=='application/pdf' else explain(json.loads(body))
+            code=200
+        except (ValueError, UnicodeError) as exc:
+            code,result=400,{'error':str(exc)}
+        except (RuntimeError,OSError) as exc:
+            code,result=503,{'error':str(exc)}
+        data=json.dumps(result).encode()
+        self.send_response(code)
+        self.send_header('Content-Type','application/json')
+        self.send_header('Content-Length',str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
 
     def send_head(self):
         if not self.allowed():
@@ -41,7 +86,10 @@ class Handler(SimpleHTTPRequestHandler):
         super().end_headers()
 
 def create(port=8767):
-    return ThreadingHTTPServer(('127.0.0.1',port),functools.partial(Handler,directory=os.fspath(WEB)))
+    server=ThreadingHTTPServer(('127.0.0.1',port),functools.partial(Handler,directory=os.fspath(WEB)))
+    server.request_lock=threading.Lock()
+    server.study_requests=[]
+    return server
 
 if __name__ == '__main__':
     p=argparse.ArgumentParser()

@@ -23,6 +23,7 @@ export function validateBackup(data, taxonomy, base) {
     'errors',
     'marks',
     'session',
+    'exam',
     'scores',
   ]);
   check(Object.keys(s).every((k) => allowed.has(k)));
@@ -108,6 +109,56 @@ export function validateBackup(data, taxonomy, base) {
     }
     if (t.mode === 'timed') check(finite(t.deadline));
     if (t.done) check(t.questions.every((_, i) => t.submitted[i]));
+  }
+  if (s.exam != null) {
+    const e = s.exam;
+    check(
+      obj(e) &&
+        typeof e.id === 'string' &&
+        ['module', 'full', 'rehearsal'].includes(e.kind) &&
+        [0, 1].includes(e.section) &&
+        ['running', 'between', 'break', 'results'].includes(e.phase),
+    );
+    check(
+      list(e.modules) &&
+        e.modules.length >= 1 &&
+        e.modules.length <= 4 &&
+        list(e.plans) &&
+        e.plans.length === (e.kind === 'module' ? 1 : 2),
+    );
+    e.plans.forEach((branches, section) => {
+      check(list(branches) && branches.length === (e.kind === 'module' ? 1 : 3));
+      branches.forEach((qs) => {
+        check(list(qs) && qs.length > 0 && qs.length <= 27);
+        if (e.kind === 'full') check(qs.length === [27, 22][section]);
+        qs.forEach(snapshot);
+      });
+    });
+    e.modules.forEach((m) => {
+      check(
+        obj(m) &&
+          list(m.questions) &&
+          m.questions.length > 0 &&
+          m.questions.length <= 27 &&
+          m.mode === 'exam' &&
+          typeof m.id === 'string' &&
+          Number.isInteger(m.index) &&
+          m.index >= 0 &&
+          m.index < m.questions.length &&
+          finite(m.started) &&
+          finite(m.deadline),
+      );
+      m.questions.forEach(snapshot);
+      for (const f of ['answers', 'flags', 'eliminated', 'elapsed', 'hints', 'submitted', 'confidence'])
+        check(obj(m[f]));
+      check(
+        Object.values(m.answers).every((v) => typeof v === 'string') &&
+          Object.values(m.eliminated).every(
+            (v) => list(v) && v.every((id) => ['A', 'B', 'C', 'D'].includes(id)),
+          ),
+      );
+    });
+    if (e.phase === 'break') check(finite(e.breakUntil));
   }
   return s;
 }

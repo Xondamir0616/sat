@@ -34,7 +34,8 @@ export function view({ state, all, taxonomy, save, toast }) {
   });
   root.append(
     box(
-      'card grid',
+      'card settingsGrid',
+      el('h2', {}, 'Preferences'),
       label('Color palette', theme),
       label(
         'Explanation language',
@@ -84,7 +85,7 @@ export function view({ state, all, taxonomy, save, toast }) {
         await save((d) => {
           if (backup) {
             validateBackup(candidate, taxonomy, base);
-            Object.assign(d, candidate.state);
+            Object.assign(d, initial(), candidate.state);
           } else {
             validatePack(candidate, taxonomy, [...base, ...d.imported]);
             d.imported.push(...candidate.questions);
@@ -105,12 +106,6 @@ export function view({ state, all, taxonomy, save, toast }) {
   root.append(
     box(
       'card stack',
-      el('h2', {}, 'Question packs'),
-      el('p', {}, 'Choose a version 1 JSON pack to preview it before adding questions.'),
-      importer(false),
-    ),
-    box(
-      'card stack',
       el('h2', {}, 'Local progress'),
       el(
         'p',
@@ -120,13 +115,33 @@ export function view({ state, all, taxonomy, save, toast }) {
       btn('Export progress', () =>
         download('sat-backup.json', { app: 'sat-training-lab', version: 1, state }),
       ),
-      importer(true),
-      btn('Erase local progress', () => {
-        if (
-          confirm('Erase all attempts, notes, imported questions and settings in this browser profile?')
-        )
-          save((d) => Object.assign(d, initial()));
-      }),
+      el(
+        'details',
+        { class: 'importPanel' },
+        el('summary', {}, 'Restore or erase progress'),
+        importer(true),
+        btn('Erase local progress', () => {
+          if (
+            confirm(
+              'Erase all attempts, notes, imported questions and settings in this browser profile?',
+            )
+          )
+            save((d) => Object.assign(d, initial()));
+        }),
+      ),
+    ),
+  );
+  root.append(
+    el(
+      'details',
+      { class: 'card importPanel' },
+      el('summary', {}, 'Add more questions'),
+      el(
+        'p',
+        {},
+        'Your practice bank is ready to use. If someone shares a question set, choose its JSON file here to preview and add it.',
+      ),
+      importer(false),
     ),
   );
   return root;

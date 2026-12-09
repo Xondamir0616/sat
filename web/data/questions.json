@@ -1014,6 +1014,2183 @@
         "C": "The subject is plural and the time is past.",
         "D": "The time marker requires the past tense."
       }
+    },
+    {
+      "id": "lab-025",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Craft and Structure",
+      "skill": "Words in Context",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "As used in the text, “deliberate” most nearly means",
+      "passage": "At first, Ana thought the repeated notch was a crack. Its regular spacing across all eight tiles convinced her it was deliberate.",
+      "explanation": {
+        "en": "A recurring pattern points to a purposeful mark.",
+        "ru": "Повторяющееся расположение насечек указывает на замысел."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "slow"
+        },
+        {
+          "id": "B",
+          "text": "recent"
+        },
+        {
+          "id": "C",
+          "text": "fragile"
+        },
+        {
+          "id": "D",
+          "text": "intentional"
+        }
+      ],
+      "correctOptionId": "D",
+      "distractorExplanations": {
+        "A": "The sentence concerns origin, not speed.",
+        "B": "Spacing provides no date.",
+        "C": "The tiles’ strength is not described."
+      }
+    },
+    {
+      "id": "lab-026",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Craft and Structure",
+      "skill": "Words in Context",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "As used in the text, “account” most nearly means",
+      "passage": "Omar set out to trace the dye to a single workshop. The discovery of similar vats in three villages complicated that neat account.",
+      "explanation": {
+        "en": "The discovery complicates the proposed explanation for the origin of the dye.",
+        "ru": "Находка усложнила объяснение происхождения красителя."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "inventory"
+        },
+        {
+          "id": "B",
+          "text": "instruction"
+        },
+        {
+          "id": "C",
+          "text": "explanation"
+        },
+        {
+          "id": "D",
+          "text": "payment"
+        }
+      ],
+      "correctOptionId": "C",
+      "distractorExplanations": {
+        "A": "The sentence refers to a proposed origin.",
+        "B": "No procedure is given.",
+        "D": "No money is involved."
+      }
+    },
+    {
+      "id": "lab-027",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Craft and Structure",
+      "skill": "Words in Context",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "As used in the text, “tempered” most nearly means",
+      "passage": "The committee initially endorsed a stone roof. A report on the weak beams tempered its enthusiasm, though the idea remained under consideration.",
+      "explanation": {
+        "en": "The idea survived, but support weakened.",
+        "ru": "Идею продолжали обсуждать, но энтузиазм уменьшился."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "measured"
+        },
+        {
+          "id": "B",
+          "text": "moderated"
+        },
+        {
+          "id": "C",
+          "text": "ended"
+        },
+        {
+          "id": "D",
+          "text": "justified"
+        }
+      ],
+      "correctOptionId": "B",
+      "distractorExplanations": {
+        "A": "There is no numerical assessment of enthusiasm.",
+        "C": "The idea remains under consideration.",
+        "D": "The report raises a concern."
+      }
+    },
+    {
+      "id": "lab-028",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Expression of Ideas",
+      "skill": "Transitions",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which transition most logically completes the text?",
+      "passage": "The archive’s oldest map uses a red line for the river. _____ the map drafted a century later uses a chain of blue circles.",
+      "explanation": {
+        "en": "Both maps depict a river, but their symbols differ.",
+        "ru": "Карты обозначают одну реку разными символами."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "By contrast,"
+        },
+        {
+          "id": "B",
+          "text": "Accordingly,"
+        },
+        {
+          "id": "C",
+          "text": "For example,"
+        },
+        {
+          "id": "D",
+          "text": "Similarly,"
+        }
+      ],
+      "correctOptionId": "A",
+      "distractorExplanations": {
+        "B": "One map’s legend does not cause the other.",
+        "C": "The second map is not an example of using a red line.",
+        "D": "The point is the different symbols."
+      }
+    },
+    {
+      "id": "lab-029",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Expression of Ideas",
+      "skill": "Transitions",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which transition most logically completes the text?",
+      "passage": "A small leak can alter the sound of a flute. _____ a gap too narrow to see may still change the pitch of a sustained note.",
+      "explanation": {
+        "en": "The narrow gap illustrates the general effect of leaks.",
+        "ru": "Узкая щель служит частным примером утечки воздуха."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "Instead,"
+        },
+        {
+          "id": "B",
+          "text": "Nevertheless,"
+        },
+        {
+          "id": "C",
+          "text": "Previously,"
+        },
+        {
+          "id": "D",
+          "text": "For instance,"
+        }
+      ],
+      "correctOptionId": "D",
+      "distractorExplanations": {
+        "A": "The example reinforces the claim.",
+        "B": "The example is consistent with the claim.",
+        "C": "No historical sequence is described."
+      }
+    },
+    {
+      "id": "lab-030",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Expression of Ideas",
+      "skill": "Transitions",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which transition most logically completes the text?",
+      "passage": "The village ferry was designed to carry carts. _____ its wide deck now accommodates rows of bicycles.",
+      "explanation": {
+        "en": "The original purpose is followed by a present use.",
+        "ru": "Первоначальное назначение сравнивается с нынешним использованием."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "For that reason alone,"
+        },
+        {
+          "id": "B",
+          "text": "In other words,"
+        },
+        {
+          "id": "C",
+          "text": "Today,"
+        },
+        {
+          "id": "D",
+          "text": "Previously,"
+        }
+      ],
+      "correctOptionId": "C",
+      "distractorExplanations": {
+        "A": "No exclusive cause is established.",
+        "B": "Carrying bicycles is a different use.",
+        "D": "The word now rules out an earlier time."
+      }
+    },
+    {
+      "id": "lab-031",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Standard English Conventions",
+      "skill": "Form, Structure, and Sense",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which choice completes the text in Standard English? The collection of letters from the two expeditions _____ in the city archive today.",
+      "passage": "",
+      "explanation": {
+        "en": "The subject collection is singular. Today places the statement in the present.",
+        "ru": "Подлежащее collection стоит в единственном числе, а today указывает на настоящее время."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "are remaining"
+        },
+        {
+          "id": "B",
+          "text": "remains"
+        },
+        {
+          "id": "C",
+          "text": "remain"
+        },
+        {
+          "id": "D",
+          "text": "have remained"
+        }
+      ],
+      "correctOptionId": "B",
+      "distractorExplanations": {
+        "A": "Are does not agree with collection.",
+        "C": "Remain requires a plural subject here.",
+        "D": "Have does not agree with collection."
+      }
+    },
+    {
+      "id": "lab-032",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Standard English Conventions",
+      "skill": "Form, Structure, and Sense",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which choice completes the text in Standard English? By the time the photographer arrived yesterday, the mist _____ the entire valley.",
+      "passage": "",
+      "explanation": {
+        "en": "Past perfect marks an event complete before another past event.",
+        "ru": "Past perfect обозначает завершение до другого события в прошлом."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "had covered"
+        },
+        {
+          "id": "B",
+          "text": "will cover"
+        },
+        {
+          "id": "C",
+          "text": "has covered"
+        },
+        {
+          "id": "D",
+          "text": "covers"
+        }
+      ],
+      "correctOptionId": "A",
+      "distractorExplanations": {
+        "B": "The time frame is past.",
+        "C": "Present perfect does not fit this past reference point.",
+        "D": "Present tense conflicts with the specified past time."
+      }
+    },
+    {
+      "id": "lab-033",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Standard English Conventions",
+      "skill": "Boundaries",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which choice completes the text in Standard English? Only one ingredient was missing from the recipe _____ saffron.",
+      "passage": "",
+      "explanation": {
+        "en": "Saffron can specify the ingredient after a colon following a complete clause.",
+        "ru": "Шафран можно назвать после двоеточия, если перед ним законченная часть."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": " , and"
+        },
+        {
+          "id": "B",
+          "text": " ;"
+        },
+        {
+          "id": "C",
+          "text": " ."
+        },
+        {
+          "id": "D",
+          "text": ":"
+        }
+      ],
+      "correctOptionId": "D",
+      "distractorExplanations": {
+        "A": "And must join parallel elements.",
+        "B": "A lone noun is not an independent clause.",
+        "C": "A lone noun would be a fragment."
+      }
+    },
+    {
+      "id": "lab-034",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Standard English Conventions",
+      "skill": "Boundaries",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which choice completes the text in Standard English? The eastern gate opens at dawn _____ the western gate remains locked until noon.",
+      "passage": "",
+      "explanation": {
+        "en": "A semicolon separates two independent clauses.",
+        "ru": "Две самостоятельные части можно разделить точкой с запятой."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "(no punctuation)"
+        },
+        {
+          "id": "B",
+          "text": " and,"
+        },
+        {
+          "id": "C",
+          "text": ";"
+        },
+        {
+          "id": "D",
+          "text": ","
+        }
+      ],
+      "correctOptionId": "C",
+      "distractorExplanations": {
+        "A": "The independent clauses need a boundary.",
+        "B": "A comma directly after and interrupts the coordination.",
+        "D": "A comma alone creates a comma splice."
+      }
+    },
+    {
+      "id": "lab-035",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Information and Ideas",
+      "skill": "Command of Evidence",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which observation most directly supports the claim that visitors came earlier after the schedule change?",
+      "passage": "A gallery changed its opening time from 10:00 to 9:00. The director claimed that its visitors began to arrive earlier.",
+      "explanation": {
+        "en": "A shift to an earlier median is direct evidence about arrival time.",
+        "ru": "Сдвиг медианного времени прямо характеризует время прихода."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "The final visitor left at the same time."
+        },
+        {
+          "id": "B",
+          "text": "The median arrival time shifted from 11:20 to 10:45."
+        },
+        {
+          "id": "C",
+          "text": "The gallery sold more postcards."
+        },
+        {
+          "id": "D",
+          "text": "Staff spent an extra hour on site."
+        }
+      ],
+      "correctOptionId": "B",
+      "distractorExplanations": {
+        "A": "Departure time does not establish arrival time.",
+        "C": "Sales do not specify arrival times.",
+        "D": "Staff hours do not measure visitor behavior."
+      }
+    },
+    {
+      "id": "lab-036",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Information and Ideas",
+      "skill": "Inferences",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which conclusion is most strongly supported?",
+      "passage": "Two microphones on a ridge recorded different bird calls, even though the microphones were only a meter apart. When a technician exchanged their orientations, each began to capture the calls previously recorded by the other.",
+      "explanation": {
+        "en": "Changing the recording direction changed which calls were captured.",
+        "ru": "После изменения направления микрофонов изменились результаты записи."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "Some missing calls may reflect how the instruments were set up."
+        },
+        {
+          "id": "B",
+          "text": "The birds moved one meter during the exchange."
+        },
+        {
+          "id": "C",
+          "text": "One microphone was broken."
+        },
+        {
+          "id": "D",
+          "text": "All birds called equally often."
+        }
+      ],
+      "correctOptionId": "A",
+      "distractorExplanations": {
+        "B": "The passage gives no bird positions.",
+        "C": "Both captured calls in both orientations.",
+        "D": "Call frequency was not determined."
+      }
+    },
+    {
+      "id": "lab-037",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Craft and Structure",
+      "skill": "Cross-Text Connections",
+      "difficulty": "hard",
+      "type": "mcq",
+      "stem": "How would the author of Text 2 most likely respond to Text 1?",
+      "passage": "Text 1: Parallel grooves on the stone suggest it was dragged across gravel.\n\nText 2: A modern mason produced parallel grooves on a stationary stone by drawing a toothed blade across it.",
+      "explanation": {
+        "en": "Text 2 identifies a workshop process that leaves similar grooves.",
+        "ru": "Во втором тексте предложен другой источник борозд."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "Gravel cannot mark stone."
+        },
+        {
+          "id": "B",
+          "text": "The ancient stone was certainly cut by a modern mason."
+        },
+        {
+          "id": "C",
+          "text": "Parallel grooves can only form during transport."
+        },
+        {
+          "id": "D",
+          "text": "The tool marks provide another possible explanation for the grooves."
+        }
+      ],
+      "correctOptionId": "D",
+      "distractorExplanations": {
+        "A": "Text 2 does not rule out gravel.",
+        "B": "A similar result does not prove the same event.",
+        "C": "Text 2 demonstrates an alternative."
+      }
+    },
+    {
+      "id": "lab-038",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Expression of Ideas",
+      "skill": "Rhetorical Synthesis",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which choice uses the notes to emphasize a similarity?",
+      "passage": "Notes: A glass studio melts scraps to make beads. A woodshop shapes offcuts into buttons. The studio heats its material; the woodshop carves it.",
+      "explanation": {
+        "en": "Each workshop makes a new object from its own scraps.",
+        "ru": "Обе мастерские делают новые предметы из остатков материала."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "Buttons are made by carving offcuts."
+        },
+        {
+          "id": "B",
+          "text": "Both shops melt their leftovers."
+        },
+        {
+          "id": "C",
+          "text": "Both workshops reuse leftover material to make small objects."
+        },
+        {
+          "id": "D",
+          "text": "Only the glass studio heats its scraps."
+        }
+      ],
+      "correctOptionId": "C",
+      "distractorExplanations": {
+        "A": "This covers just the woodshop.",
+        "B": "The woodshop carves its offcuts.",
+        "D": "That is a difference."
+      }
+    },
+    {
+      "id": "lab-039",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Information and Ideas",
+      "skill": "Central Ideas and Details",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which statement best expresses the main idea?",
+      "passage": "An artist played the same set of field recordings twice. On the first pass, listeners described a rainstorm. On the second, labels identified the sounds as seeds falling on metal sheets, and listeners described their different weights.",
+      "explanation": {
+        "en": "The sounds remained identical; labels altered what listeners thought they heard.",
+        "ru": "Записи остались прежними, а подписи изменили восприятие слушателей."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "The listeners measured each seed."
+        },
+        {
+          "id": "B",
+          "text": "Adding contextual details changed how listeners interpreted the recordings."
+        },
+        {
+          "id": "C",
+          "text": "The artist secretly replaced the recordings."
+        },
+        {
+          "id": "D",
+          "text": "Rain and seeds always sound identical."
+        }
+      ],
+      "correctOptionId": "B",
+      "distractorExplanations": {
+        "A": "They described impressions of weight.",
+        "C": "The same set played twice.",
+        "D": "Only this listening event is described."
+      }
+    },
+    {
+      "id": "lab-040",
+      "version": 1,
+      "section": "Math",
+      "domain": "Algebra",
+      "skill": "Linear equations in one variable",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A rental costs $18 plus $7 per hour. A discount reduces the total bill by $5. If the final bill is $62, how many hours were rented?",
+      "passage": "",
+      "explanation": {
+        "en": "Solve 18 + 7h − 5 = 62.",
+        "ru": "Из уравнения 13 + 7h = 62 получаем h = 7."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "7"
+      ]
+    },
+    {
+      "id": "lab-041",
+      "version": 1,
+      "section": "Math",
+      "domain": "Algebra",
+      "skill": "Linear functions",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A line passes through (−2, 9) and (4, −3). What is its y-intercept?",
+      "passage": "",
+      "explanation": {
+        "en": "The slope is −12/6 = −2. Substitution gives 9 = 4 + b.",
+        "ru": "Наклон равен −2. Подстановка первой точки даёт b = 5."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "5"
+      ]
+    },
+    {
+      "id": "lab-042",
+      "version": 1,
+      "section": "Math",
+      "domain": "Algebra",
+      "skill": "Linear inequalities in one or two variables",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A van can carry at most 740 kg. After loading 125 kg of tools, what is the greatest number of 28 kg crates it can carry?",
+      "passage": "",
+      "explanation": {
+        "en": "615 kg remains; 21 crates weigh 588 kg and 22 weigh 616 kg.",
+        "ru": "Осталось 615 кг. 22 ящика весят 616 кг, поэтому поместится 21."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "21"
+      ]
+    },
+    {
+      "id": "lab-043",
+      "version": 1,
+      "section": "Math",
+      "domain": "Advanced Math",
+      "skill": "Nonlinear equations in one variable and systems of equations in two variables",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "For the equation x² − 10x + c = 0 to have exactly one real solution, what must c equal?",
+      "passage": "",
+      "explanation": {
+        "en": "The discriminant 100 − 4c must equal zero.",
+        "ru": "Дискриминант 100 − 4c должен равняться нулю."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "25"
+      ]
+    },
+    {
+      "id": "lab-044",
+      "version": 1,
+      "section": "Math",
+      "domain": "Advanced Math",
+      "skill": "Equivalent expressions",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "For every x, (3x − 2)(x + 5) = 3x² + bx − 10. What is b?",
+      "passage": "",
+      "explanation": {
+        "en": "The linear terms are 15x and −2x.",
+        "ru": "Сумма линейных членов 15x и −2x равна 13x."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "13"
+      ]
+    },
+    {
+      "id": "lab-045",
+      "version": 1,
+      "section": "Math",
+      "domain": "Advanced Math",
+      "skill": "Nonlinear functions",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A culture doubles every 4 hours. It contains 30 units at noon. How many units will it contain 12 hours later?",
+      "passage": "",
+      "explanation": {
+        "en": "Three doublings multiply 30 by 8.",
+        "ru": "За 12 часов происходит три удвоения: 30 × 8 = 240."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "240"
+      ]
+    },
+    {
+      "id": "lab-046",
+      "version": 1,
+      "section": "Math",
+      "domain": "Problem-Solving and Data Analysis",
+      "skill": "Ratios, rates, proportional relationships, and units",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A scale drawing uses 8 millimeters for 3 meters. A wall on the drawing is 36 millimeters long. What is its actual length in meters?",
+      "passage": "",
+      "explanation": {
+        "en": "Multiply 36 by 3/8.",
+        "ru": "Умножьте 36 на масштабный множитель 3/8."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "13.5"
+      ]
+    },
+    {
+      "id": "lab-047",
+      "version": 1,
+      "section": "Math",
+      "domain": "Problem-Solving and Data Analysis",
+      "skill": "Probability and conditional probability",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A box holds 4 blue tokens and 2 white tokens. Two are drawn without replacement. What is the probability both are white?",
+      "passage": "",
+      "explanation": {
+        "en": "Multiply 2/6 by 1/5.",
+        "ru": "После первого белого жетона остаётся один белый из пяти."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "1/15"
+      ]
+    },
+    {
+      "id": "lab-048",
+      "version": 1,
+      "section": "Math",
+      "domain": "Problem-Solving and Data Analysis",
+      "skill": "One-variable data: Distributions and measures of center and spread",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "The mean of five measurements is 18. A sixth measurement raises the mean to 20. What is the sixth measurement?",
+      "passage": "",
+      "explanation": {
+        "en": "The total increases from 90 to 120.",
+        "ru": "Сумма пяти значений равна 90, сумма шести — 120. Разница равна 30."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "30"
+      ]
+    },
+    {
+      "id": "lab-049",
+      "version": 1,
+      "section": "Math",
+      "domain": "Geometry and Trigonometry",
+      "skill": "Area and volume",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A cone and cylinder have equal base radii and equal heights. The cylinder has volume 84. What is the volume of the cone?",
+      "passage": "",
+      "explanation": {
+        "en": "A cone has one third of the volume of the corresponding cylinder.",
+        "ru": "Объём конуса составляет треть объёма цилиндра с теми же основанием и высотой."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "28"
+      ]
+    },
+    {
+      "id": "lab-050",
+      "version": 1,
+      "section": "Math",
+      "domain": "Geometry and Trigonometry",
+      "skill": "Lines, angles, and triangles",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A right triangle has a hypotenuse of 17 and a leg of 8. What is the length of its other leg?",
+      "passage": "",
+      "explanation": {
+        "en": "The missing length is the square root of 289 − 64.",
+        "ru": "По теореме Пифагора квадрат катета равен 289 − 64 = 225."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "15"
+      ]
+    },
+    {
+      "id": "lab-051",
+      "version": 1,
+      "section": "Math",
+      "domain": "Geometry and Trigonometry",
+      "skill": "Circles",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A circle has equation (x − 3)² + (y + 2)² = 49. What is the greatest y-coordinate of any point on the circle?",
+      "passage": "",
+      "explanation": {
+        "en": "The center has y-coordinate −2. Add the radius 7.",
+        "ru": "К координате центра −2 прибавьте радиус 7."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "5"
+      ]
+    },
+    {
+      "id": "lab-052",
+      "version": 1,
+      "section": "Math",
+      "domain": "Algebra",
+      "skill": "Linear equations in one variable",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A shop sold 30 tickets for a total of $210. Regular tickets cost $8 and reduced tickets cost $5. How many regular tickets were sold?",
+      "passage": "",
+      "explanation": {
+        "en": "Set 8r + 5(30 − r) = 210 and solve.",
+        "ru": "Из уравнения 8r + 5(30 − r) = 210 получаем r = 20."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "20"
+      ]
+    },
+    {
+      "id": "lab-053",
+      "version": 1,
+      "section": "Math",
+      "domain": "Advanced Math",
+      "skill": "Nonlinear functions",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "The height of a model is h(t) = 18 − 2(t − 3)². What is its maximum height?",
+      "passage": "",
+      "explanation": {
+        "en": "The squared term is zero at t = 3 and is subtracted everywhere else.",
+        "ru": "Квадрат неотрицателен. Максимум достигается при t = 3."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "18"
+      ]
+    },
+    {
+      "id": "lab-054",
+      "version": 1,
+      "section": "Math",
+      "domain": "Problem-Solving and Data Analysis",
+      "skill": "One-variable data: Distributions and measures of center and spread",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "Five sorted numbers are 2, 4, k, 10, and 14. If the median equals the mean, what is k?",
+      "passage": "",
+      "explanation": {
+        "en": "Solve k = (30 + k)/5.",
+        "ru": "Среднее равно (30 + k)/5, а медиана равна k."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "7.5"
+      ]
+    },
+    {
+      "id": "lab-055",
+      "version": 1,
+      "section": "Math",
+      "domain": "Geometry and Trigonometry",
+      "skill": "Circles",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A sector with central angle 72 degrees has area 5π. What is the radius of the circle?",
+      "passage": "",
+      "explanation": {
+        "en": "The sector covers one fifth of the circle, so πr² = 25π.",
+        "ru": "Сектор занимает пятую часть круга, поэтому r² = 25."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "5"
+      ]
+    },
+    {
+      "id": "lab-056",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Information and Ideas",
+      "skill": "Command of Evidence",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which result most directly supports the claim?",
+      "passage": "A biologist claims that shade delays the opening of iris flowers even when soil temperature is held constant.",
+      "explanation": {
+        "en": "The comparison varies shade while fixing soil temperature.",
+        "ru": "В сравнении изменено освещение при одинаковой температуре почвы."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "At identical soil temperatures, shaded irises consistently opened later than unshaded ones."
+        },
+        {
+          "id": "B",
+          "text": "Irises in a colder valley opened later."
+        },
+        {
+          "id": "C",
+          "text": "Shaded plants had longer stems."
+        },
+        {
+          "id": "D",
+          "text": "Most irises opened before noon."
+        }
+      ],
+      "correctOptionId": "A",
+      "distractorExplanations": {
+        "B": "Temperature is not controlled.",
+        "C": "Stem length does not measure opening time.",
+        "D": "There is no comparison by shade."
+      }
+    },
+    {
+      "id": "lab-057",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Information and Ideas",
+      "skill": "Central Ideas and Details",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "What is the main idea?",
+      "passage": "A museum once recorded only the dates and materials of donated quilts. After staff began interviewing makers, labels also explained why a pattern was chosen or why a patch came from a particular garment.",
+      "explanation": {
+        "en": "The new labels describe makers’ decisions and the origins of particular pieces.",
+        "ru": "Интервью позволили описать решения мастериц и историю лоскутов."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "The museum began accepting only recent quilts."
+        },
+        {
+          "id": "B",
+          "text": "All makers preferred one pattern."
+        },
+        {
+          "id": "C",
+          "text": "Labels replaced the interviews."
+        },
+        {
+          "id": "D",
+          "text": "Interviews added personal context to the museum’s records."
+        }
+      ],
+      "correctOptionId": "D",
+      "distractorExplanations": {
+        "A": "No acquisition restriction is mentioned.",
+        "B": "The passage describes individual choices.",
+        "C": "Interviews supplied details for labels."
+      }
+    },
+    {
+      "id": "lab-058",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Information and Ideas",
+      "skill": "Inferences",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "What can reasonably be inferred?",
+      "passage": "At two sites, small brass weights bore the same maker’s stamp. The metal at one site came from a different ore source than the metal at the other.",
+      "explanation": {
+        "en": "Stamp identity alone does not establish ore identity.",
+        "ru": "Совпадение клейма само по себе не доказывает общее происхождение руды."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "The two sites were occupied at the same time."
+        },
+        {
+          "id": "B",
+          "text": "All the brass was made at one site."
+        },
+        {
+          "id": "C",
+          "text": "The same stamp is compatible with the use of different metal sources."
+        },
+        {
+          "id": "D",
+          "text": "One stamp must be counterfeit."
+        }
+      ],
+      "correctOptionId": "C",
+      "distractorExplanations": {
+        "A": "No dates are given.",
+        "B": "The location of manufacture is unknown.",
+        "D": "Different ore does not establish forgery."
+      }
+    },
+    {
+      "id": "lab-059",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Craft and Structure",
+      "skill": "Text Structure and Purpose",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "What does the second sentence do?",
+      "passage": "The painter called her wall-sized print a miniature. The name seems puzzling until one notices that its thousands of tiny scenes can be read only from a few inches away.",
+      "explanation": {
+        "en": "The viewer must examine the large print at an intimate scale.",
+        "ru": "Большую работу приходится рассматривать с очень близкого расстояния."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "It describes how to print on walls."
+        },
+        {
+          "id": "B",
+          "text": "It explains how the title suits the experience of viewing the work."
+        },
+        {
+          "id": "C",
+          "text": "It dates the work."
+        },
+        {
+          "id": "D",
+          "text": "It argues the work was mislabeled."
+        }
+      ],
+      "correctOptionId": "B",
+      "distractorExplanations": {
+        "A": "It describes viewing, not production.",
+        "C": "The sentence mentions no date.",
+        "D": "It resolves the apparent mismatch."
+      }
+    },
+    {
+      "id": "lab-060",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Craft and Structure",
+      "skill": "Words in Context",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "As used in the text, “retained” most nearly means",
+      "passage": "A storm erased many footprints, but a patch sheltered by a ledge retained several clear impressions.",
+      "explanation": {
+        "en": "The prints remain visible in the protected patch.",
+        "ru": "Под выступом отпечатки сохранились."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "preserved"
+        },
+        {
+          "id": "B",
+          "text": "hired"
+        },
+        {
+          "id": "C",
+          "text": "claimed"
+        },
+        {
+          "id": "D",
+          "text": "enlarged"
+        }
+      ],
+      "correctOptionId": "A",
+      "distractorExplanations": {
+        "B": "The subject is a patch of ground.",
+        "C": "No ownership is involved.",
+        "D": "Visibility does not imply increased size."
+      }
+    },
+    {
+      "id": "lab-061",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Craft and Structure",
+      "skill": "Words in Context",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "As used in the text, “isolate” most nearly means",
+      "passage": "To isolate the effect of blade shape, the engineer kept the motor speed and blade material constant.",
+      "explanation": {
+        "en": "Keeping other variables fixed makes the effect of shape distinguishable.",
+        "ru": "Постоянные условия позволяют выделить влияние формы."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "conceal"
+        },
+        {
+          "id": "B",
+          "text": "magnify"
+        },
+        {
+          "id": "C",
+          "text": "predict"
+        },
+        {
+          "id": "D",
+          "text": "distinguish"
+        }
+      ],
+      "correctOptionId": "D",
+      "distractorExplanations": {
+        "A": "The engineer wants to measure the effect.",
+        "B": "The method separates effects rather than strengthening them.",
+        "C": "Controlling variables does not itself predict the outcome."
+      }
+    },
+    {
+      "id": "lab-062",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Craft and Structure",
+      "skill": "Cross-Text Connections",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "On which point would Text 2 qualify Text 1?",
+      "passage": "Text 1: Small wheels on this cart suggest it was meant for smooth floors. Text 2: Similar small wheels performed well on packed earth in our trial, provided the load was light.",
+      "explanation": {
+        "en": "Text 2 offers another surface where the wheels worked under specific conditions.",
+        "ru": "Во втором тексте описана другая поверхность, на которой колёса работали при малой нагрузке."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "Smooth floors could never support the cart."
+        },
+        {
+          "id": "B",
+          "text": "All carts carried light loads."
+        },
+        {
+          "id": "C",
+          "text": "Wheel size alone may be insufficient to identify the intended surface."
+        },
+        {
+          "id": "D",
+          "text": "The cart lacked wheels originally."
+        }
+      ],
+      "correctOptionId": "C",
+      "distractorExplanations": {
+        "A": "The trial concerns packed earth.",
+        "B": "The trial describes one condition.",
+        "D": "Neither text disputes the wheels."
+      }
+    },
+    {
+      "id": "lab-063",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Expression of Ideas",
+      "skill": "Rhetorical Synthesis",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which choice accurately presents the events in time order?",
+      "passage": "Notes: In 1998 the observatory opened with one telescope. A second was installed in 2005. In 2012 the observatory began public tours.",
+      "explanation": {
+        "en": "The events occurred in 1998, 2005, and 2012, respectively.",
+        "ru": "События произошли в 1998, 2005 и 2012 годах соответственно."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "A second telescope was installed during the first tours."
+        },
+        {
+          "id": "B",
+          "text": "The observatory opened, added a telescope, and later began tours."
+        },
+        {
+          "id": "C",
+          "text": "Tours began before the second telescope arrived."
+        },
+        {
+          "id": "D",
+          "text": "The observatory opened with two telescopes."
+        }
+      ],
+      "correctOptionId": "B",
+      "distractorExplanations": {
+        "A": "The installation preceded the tours.",
+        "C": "Tours began seven years later.",
+        "D": "It opened with one."
+      }
+    },
+    {
+      "id": "lab-064",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Expression of Ideas",
+      "skill": "Transitions",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which transition fits the reasoning?",
+      "passage": "The letter’s date is unreadable. _____ its reference to a festival held only in 1842 allows historians to identify the year.",
+      "explanation": {
+        "en": "The reference overcomes the obstacle of the unreadable date.",
+        "ru": "Несмотря на нечитаемую дату, упоминание праздника помогает установить год."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "Even so,"
+        },
+        {
+          "id": "B",
+          "text": "Consequently,"
+        },
+        {
+          "id": "C",
+          "text": "For example,"
+        },
+        {
+          "id": "D",
+          "text": "Equally,"
+        }
+      ],
+      "correctOptionId": "A",
+      "distractorExplanations": {
+        "B": "An unreadable date did not cause the festival reference.",
+        "C": "The reference is not an example of an unreadable date.",
+        "D": "The second statement resolves a problem."
+      }
+    },
+    {
+      "id": "lab-065",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Expression of Ideas",
+      "skill": "Transitions",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which transition introduces a specific illustration?",
+      "passage": "The survey asked respondents for the nearest landmark. _____ participants wrote the name of a shop rather than a street address.",
+      "explanation": {
+        "en": "The second sentence gives one way participants answered.",
+        "ru": "Второе предложение показывает конкретный способ ответа."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "In contrast, all"
+        },
+        {
+          "id": "B",
+          "text": "Before that, no"
+        },
+        {
+          "id": "C",
+          "text": "In conclusion, no"
+        },
+        {
+          "id": "D",
+          "text": "For example, some"
+        }
+      ],
+      "correctOptionId": "D",
+      "distractorExplanations": {
+        "A": "No contrasting group is introduced.",
+        "B": "The survey does not establish an earlier period.",
+        "C": "This does not introduce an illustration."
+      }
+    },
+    {
+      "id": "lab-066",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Standard English Conventions",
+      "skill": "Boundaries",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which choice completes the sentence correctly? The crew packed three instruments _____ a compass, a level, and a rangefinder.",
+      "passage": "",
+      "explanation": {
+        "en": "A colon after a complete clause introduces the list.",
+        "ru": "После законченной части двоеточие вводит перечисление."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": " because"
+        },
+        {
+          "id": "B",
+          "text": " and yet"
+        },
+        {
+          "id": "C",
+          "text": " :"
+        },
+        {
+          "id": "D",
+          "text": " ;"
+        }
+      ],
+      "correctOptionId": "C",
+      "distractorExplanations": {
+        "A": "Because requires a clause here.",
+        "B": "The list does not express a contrast.",
+        "D": "The list is not an independent clause."
+      }
+    },
+    {
+      "id": "lab-067",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Standard English Conventions",
+      "skill": "Form, Structure, and Sense",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which choice completes the sentence correctly? Each of the painted doors _____ its own brass handle.",
+      "passage": "",
+      "explanation": {
+        "en": "Each is singular.",
+        "ru": "Подлежащее each требует единственного числа."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "were having"
+        },
+        {
+          "id": "B",
+          "text": "has"
+        },
+        {
+          "id": "C",
+          "text": "have"
+        },
+        {
+          "id": "D",
+          "text": "are having"
+        }
+      ],
+      "correctOptionId": "B",
+      "distractorExplanations": {
+        "A": "Were does not agree with each.",
+        "C": "Have is plural here.",
+        "D": "Are does not agree with each."
+      }
+    },
+    {
+      "id": "lab-068",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Standard English Conventions",
+      "skill": "Form, Structure, and Sense",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which choice completes the sentence correctly? Shaped by decades of flowing water, _____",
+      "passage": "",
+      "explanation": {
+        "en": "The introductory phrase logically modifies canyon walls.",
+        "ru": "Вода сформировала стены каньона, поэтому именно они должны следовать за оборотом."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "the canyon walls curve inward."
+        },
+        {
+          "id": "B",
+          "text": "visitors admire the canyon walls."
+        },
+        {
+          "id": "C",
+          "text": "the guide described the canyon walls."
+        },
+        {
+          "id": "D",
+          "text": "our map shows the canyon walls."
+        }
+      ],
+      "correctOptionId": "A",
+      "distractorExplanations": {
+        "B": "This suggests visitors were shaped by the water.",
+        "C": "This makes the guide the subject of shaped.",
+        "D": "The map was not shaped by flowing water."
+      }
+    },
+    {
+      "id": "lab-069",
+      "version": 1,
+      "section": "Reading and Writing",
+      "domain": "Information and Ideas",
+      "skill": "Command of Evidence",
+      "difficulty": "medium",
+      "type": "mcq",
+      "stem": "Which evidence most directly supports this interpretation?",
+      "passage": "A curator argues that an unfinished sculpture was repeatedly repositioned while being carved.",
+      "explanation": {
+        "en": "Differently oriented clamp marks are evidence of multiple working positions.",
+        "ru": "Следы зажимов под разными углами указывают на смену положения при работе."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "options": [
+        {
+          "id": "A",
+          "text": "The finished surfaces are smooth."
+        },
+        {
+          "id": "B",
+          "text": "The sculpture is a pale stone."
+        },
+        {
+          "id": "C",
+          "text": "The curator recently moved the display."
+        },
+        {
+          "id": "D",
+          "text": "Clamp marks occur at several different angles on the unfinished base."
+        }
+      ],
+      "correctOptionId": "D",
+      "distractorExplanations": {
+        "A": "Smoothness does not show repositioning.",
+        "B": "Color is unrelated to its position.",
+        "C": "Display placement does not establish the carving process."
+      }
+    },
+    {
+      "id": "lab-070",
+      "version": 1,
+      "section": "Math",
+      "domain": "Algebra",
+      "skill": "Linear functions",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A delivery fee increases linearly with distance. A 2-mile delivery costs $11 and a 6-mile delivery costs $19. What is the cost in dollars for 9 miles?",
+      "passage": "",
+      "explanation": {
+        "en": "The rate is $2 per mile. Add $6 for the 3 miles beyond 6.",
+        "ru": "Тариф растёт на 2 доллара за милю. К 19 добавьте 6."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "25"
+      ]
+    },
+    {
+      "id": "lab-071",
+      "version": 1,
+      "section": "Math",
+      "domain": "Algebra",
+      "skill": "Linear equations in one variable",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A rectangle has perimeter 54 and length 3 more than its width. What is its width?",
+      "passage": "",
+      "explanation": {
+        "en": "Solve 2w + 2(w+3) = 54.",
+        "ru": "Из 4w + 6 = 54 получаем w = 12."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "12"
+      ]
+    },
+    {
+      "id": "lab-072",
+      "version": 1,
+      "section": "Math",
+      "domain": "Advanced Math",
+      "skill": "Nonlinear equations in one variable and systems of equations in two variables",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "If x² − 7x + 10 = 0, what is the difference between the larger and smaller roots?",
+      "passage": "",
+      "explanation": {
+        "en": "The roots are 5 and 2, so the difference is 3.",
+        "ru": "Корни равны 5 и 2, их разность равна 3."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "3"
+      ]
+    },
+    {
+      "id": "lab-073",
+      "version": 1,
+      "section": "Math",
+      "domain": "Advanced Math",
+      "skill": "Equivalent expressions",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "If (4a³b²)/(2ab) = ca²b for all nonzero a and b, what is c?",
+      "passage": "",
+      "explanation": {
+        "en": "Divide coefficients and subtract exponents to obtain 2a²b.",
+        "ru": "Частное коэффициентов равно 2, показатели степеней вычитаются."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "2"
+      ]
+    },
+    {
+      "id": "lab-074",
+      "version": 1,
+      "section": "Math",
+      "domain": "Advanced Math",
+      "skill": "Nonlinear functions",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A printer loses 20 percent of its value each year. Its current value is $500. What will its value in dollars be after two years?",
+      "passage": "",
+      "explanation": {
+        "en": "Multiply 500 by 0.8 twice.",
+        "ru": "Дважды умножьте 500 на 0,8."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "320"
+      ]
+    },
+    {
+      "id": "lab-075",
+      "version": 1,
+      "section": "Math",
+      "domain": "Problem-Solving and Data Analysis",
+      "skill": "Ratios, rates, proportional relationships, and units",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A cyclist covers 12 km at 24 km/h and another 12 km at 12 km/h. What is the average speed for the entire trip in km/h?",
+      "passage": "",
+      "explanation": {
+        "en": "The total distance is 24 km and the total time is 1.5 hours.",
+        "ru": "Общее расстояние 24 км, время 0,5 + 1 = 1,5 часа."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "16"
+      ]
+    },
+    {
+      "id": "lab-076",
+      "version": 1,
+      "section": "Math",
+      "domain": "Problem-Solving and Data Analysis",
+      "skill": "Probability and conditional probability",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "Of 40 survey participants, 18 use a bicycle and 10 use both a bicycle and a bus. If a bicycle user is selected at random, what is the probability that this person also uses a bus?",
+      "passage": "",
+      "explanation": {
+        "en": "Ten of the eighteen bicycle users also use a bus.",
+        "ru": "Из 18 велосипедистов 10 также ездят на автобусе: 10/18 = 5/9."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "5/9"
+      ]
+    },
+    {
+      "id": "lab-077",
+      "version": 1,
+      "section": "Math",
+      "domain": "Problem-Solving and Data Analysis",
+      "skill": "One-variable data: Distributions and measures of center and spread",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A set has mean 12. Each value is multiplied by 3 and then decreased by 4. What is the new mean?",
+      "passage": "",
+      "explanation": {
+        "en": "A linear transformation changes the mean in the same way: 3 × 12 − 4.",
+        "ru": "Среднее преобразуется по тому же правилу: 3 × 12 − 4."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "32"
+      ]
+    },
+    {
+      "id": "lab-078",
+      "version": 1,
+      "section": "Math",
+      "domain": "Geometry and Trigonometry",
+      "skill": "Lines, angles, and triangles",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "An isosceles triangle has a vertex angle of 44 degrees. What is the measure of either base angle in degrees?",
+      "passage": "",
+      "explanation": {
+        "en": "The remaining 136 degrees are divided equally.",
+        "ru": "Оставшиеся 136 градусов делятся поровну."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "68"
+      ]
+    },
+    {
+      "id": "lab-079",
+      "version": 1,
+      "section": "Math",
+      "domain": "Geometry and Trigonometry",
+      "skill": "Area and volume",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "A square sheet has area 121 square centimeters. A strip of width 2 centimeters is cut from one edge along its full length. What area remains?",
+      "passage": "",
+      "explanation": {
+        "en": "The side is 11. Removing a strip of area 22 leaves 99.",
+        "ru": "Сторона равна 11. После удаления полосы площадью 22 остаётся 99."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "99"
+      ]
+    },
+    {
+      "id": "lab-080",
+      "version": 1,
+      "section": "Math",
+      "domain": "Geometry and Trigonometry",
+      "skill": "Circles",
+      "difficulty": "medium",
+      "type": "spr",
+      "stem": "An arc has length 6π on a circle with circumference 24π. What is its central angle in degrees?",
+      "passage": "",
+      "explanation": {
+        "en": "The arc spans one quarter of the circle.",
+        "ru": "Дуга составляет четверть окружности, то есть 90 градусов."
+      },
+      "hints": [],
+      "assets": [],
+      "tags": [],
+      "provenance": {
+        "kind": "original",
+        "author": "SAT Training Lab (AI-assisted)",
+        "reviewStatus": "draft",
+        "license": "CC0-1.0",
+        "sourceUrl": null
+      },
+      "acceptedResponses": [
+        "90"
+      ]
     }
   ]
 }

@@ -1,6 +1,7 @@
 import { el, box, btn, label, select, title, download } from '../core/ui.js';
+import { questionEditor } from './question-editor.js';
 import { day, key } from '../core/model.js';
-export function view({ route, bank, params, state, start, save }) {
+export function view({ route, bank, params, state, start, save, taxonomy, all, go, toast }) {
   const diag = route === 'diagnostic';
   const root = box(
     'stack',
@@ -11,7 +12,7 @@ export function view({ route, bank, params, state, start, save }) {
         : 'Choose a skill, build a set, and check each answer locally.',
     ),
   );
-  const filters = box('card bar filters'),
+  const filters = box('bar filters'),
     list = box('stack'),
     summary = el('p'),
     count = el('input', { type: 'number', min: 1, max: 100, value: diag ? 8 : 5 });
@@ -113,10 +114,15 @@ export function view({ route, bank, params, state, start, save }) {
   }
   count.required = true;
   root.append(
-    filters,
     box(
       'card stack',
       label('Search', search),
+      el(
+        'details',
+        { class: 'filterPanel', open: [...params.keys()].some((k) => k in controls) },
+        el('summary', {}, 'Filter questions'),
+        filters,
+      ),
       box(
         'bar filters',
         label('Set size', count),
@@ -126,10 +132,17 @@ export function view({ route, bank, params, state, start, save }) {
       summary,
     ),
     list,
-    btn('Export matching questions', () =>
-      download('sat-question-pack.json', { schemaVersion: 1, questions: pool }),
+    el(
+      'details',
+      { class: 'importPanel' },
+      el('summary', {}, 'Share this selection'),
+      btn('Download questions', () =>
+        download('sat-question-pack.json', { schemaVersion: 1, questions: pool }),
+      ),
     ),
   );
+  if (!diag)
+    root.insertBefore(questionEditor({ taxonomy, all, go, save, start, toast }), root.children[1]);
   refresh();
   return root;
 }

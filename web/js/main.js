@@ -1,19 +1,21 @@
 import { openStore } from './core/db.js';
 import { currentBank, validatePack, makeSession, record } from './core/model.js';
+import { finishModule, reserved } from './core/exam.js';
+import { navIcon } from './core/nav-icons.js';
 import { el } from './core/ui.js';
 const main = document.querySelector('main'),
   warning = document.querySelector('#warning');
 const pages = {
-  dashboard: ['Overview', '▦'],
-  trainer: ['Skill trainer', '◇'],
-  bank: ['Question bank', '▤'],
-  diagnostic: ['Diagnostic', '◎'],
-  session: ['Practice session', '✎'],
-  errors: ['Error Lab', '↻'],
-  analytics: ['Analytics', '▥'],
-  planner: ['Study planner', '▦'],
-  exam: ['Exam simulator', '◷'],
-  settings: ['Settings', '⚙'],
+  dashboard: 'Overview',
+  trainer: 'Skill trainer',
+  bank: 'Question bank',
+  diagnostic: 'Diagnostic',
+  session: 'Practice session',
+  errors: 'Error Lab',
+  analytics: 'Analytics',
+  planner: 'Study planner',
+  exam: 'Exam simulator',
+  settings: 'Settings',
 };
 const groups = [
   ['Workspace', ['dashboard', 'planner', 'analytics']],
@@ -23,15 +25,7 @@ const groups = [
 const nav = document.querySelector('nav');
 for (const [name, ids] of groups) {
   nav.append(el('div', { class: 'navgroup' }, name));
-  for (const id of ids)
-    nav.append(
-      el(
-        'a',
-        { href: '#/' + id },
-        el('span', { class: 'icon', 'aria-hidden': 'true' }, pages[id][1]),
-        pages[id][0],
-      ),
-    );
+  for (const id of ids) nav.append(el('a', { href: '#/' + id }, navIcon(id), pages[id]));
 }
 let renderId = 0,
   controller,
@@ -88,6 +82,12 @@ async function render() {
   const route = Object.hasOwn(pages, raw) ? raw : 'dashboard';
   const signal = controller.signal;
   state = await store();
+  if (state.exam?.phase === 'running' && Date.now() >= state.exam.modules.at(-1).deadline) {
+    state = await store((d) => {
+      if (d.exam?.phase === 'running' && Date.now() >= d.exam.modules.at(-1).deadline)
+        finishModule(d, Date.now());
+    });
+  }
   if (state.session?.deadline && !state.session.done && Date.now() >= state.session.deadline) {
     state = await store((s) => {
       const t = s.session;
@@ -99,19 +99,21 @@ async function render() {
   }
   if (ticket !== renderId) return;
   const module = await import(
-    route === 'session'
-      ? './views/session.js'
-      : route === 'bank' || route === 'diagnostic'
-        ? './views/bank.js'
-        : route === 'trainer'
-          ? './views/trainer.js'
-          : route === 'settings'
-            ? './views/settings.js'
-            : './views/workspace.js'
+    route === 'exam'
+      ? './views/exam.js'
+      : route === 'session'
+        ? './views/session.js'
+        : route === 'bank' || route === 'diagnostic'
+          ? './views/bank.js'
+          : route === 'trainer'
+            ? './views/trainer.js'
+            : route === 'settings'
+              ? './views/settings.js'
+              : './views/workspace.js'
   );
   if (ticket !== renderId) return;
   const all = [...builtin, ...state.imported],
-    bank = currentBank(all);
+    bank = currentBank(all).filter((q) => !reserved(q));
   const view = module.view({
     route,
     params: new URLSearchParams(search),
@@ -127,26 +129,33 @@ async function render() {
     render,
     signal,
   });
+  document.body.toggleAttribute('data-exam', route === 'exam' && state.exam?.phase === 'running');
+  for (const [id, active] of [
+    ['studyMode', route !== 'exam'],
+    ['examMode', route === 'exam'],
+  ])
+    document.getElementById(id).setAttribute('aria-pressed', String(active));
   main.replaceChildren(view);
-  document.querySelector('#crumb').textContent = pages[route][0];
+  document.querySelector('#crumb').textContent = pages[route];
   nav.querySelectorAll('a').forEach((a) => {
     if (a.hash === '#/' + route) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
   document.body.classList.remove('open');
   if (route !== 'session') document.body.removeAttribute('data-focus');
-  document.title = pages[route][0] + ' · SAT Training Lab';
+  document.title = pages[route] + ' · SAT Training Lab';
 }
 const dialog = document.querySelector('#palette'),
   query = document.querySelector('#query');
 function matches() {
   document.querySelector('#matches').replaceChildren(
     ...Object.entries(pages)
-      .filter(([, v]) => v[0].toLowerCase().includes(query.value.toLowerCase()))
-      .map(([id, v]) => el('a', { href: '#/' + id, onclick: () => dialog.close() }, v[0])),
+      .filter(([, v]) => v.toLowerCase().includes(query.value.toLowerCase()))
+      .map(([id, v]) => el('a', { href: '#/' + id, onclick: () => dialog.close() }, v)),
   );
 }
 function palette() {
+  if (document.body.hasAttribute('data-exam')) return;
   if (dialog.open) {
     dialog.close();
     return;
@@ -208,8 +217,30 @@ try {
       sessionStorage.removeItem('sat-pending-answer');
     } catch {}
   }
+  let examAnswer;
+  try {
+    examAnswer = JSON.parse(sessionStorage.getItem('sat-exam-answer'));
+  } catch {}
+  if (typeof examAnswer?.value === 'string') {
+    await store((d) => {
+      const m = d.exam?.modules.at(-1);
+      if (
+        d.exam?.phase === 'running' &&
+        m.id === examAnswer.moduleId &&
+        m.index === examAnswer.index &&
+        examAnswer.at < m.deadline
+      )
+        m.answers[m.index] = examAnswer.value;
+    });
+    try {
+      sessionStorage.removeItem('sat-exam-answer');
+    } catch {}
+  }
   window.addEventListener('hashchange', () => {
-    render().then(() => main.focus());
+    render().then(() => {
+      main.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    });
   });
   await render();
 } catch (e) {
