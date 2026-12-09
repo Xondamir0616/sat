@@ -28,19 +28,31 @@ const groups = [
 const nav = document.querySelector('nav');
 for (const [name, ids] of groups) {
   nav.append(el('div', { class: 'navgroup' }, name));
-  for (const id of ids) nav.append(el('a', { href: '#/' + id }, navIcon(id === 'imports' ? 'bank' : id), pages[id]));
+  for (const id of ids)
+    nav.append(el('a', { href: '#/' + id }, navIcon(id === 'imports' ? 'bank' : id), pages[id]));
 }
 let catalogCache;
 async function libraryBank() {
-  return catalogCache ??= summaries().catch(e => {
-    catalogCache=null;
-    warning.hidden=false; warning.textContent='Local library unavailable. '+e.message;
+  return (catalogCache ??= summaries().catch((e) => {
+    catalogCache = null;
+    warning.hidden = false;
+    warning.textContent = 'Local library unavailable. ' + e.message;
     return [];
-  });
+  }));
 }
-function invalidateLibrary() {catalogCache=null;}
-window.addEventListener('storage',e=>{if(e.key==='sat-library-change'){invalidateLibrary();render();}});
-function libraryChanged(){invalidateLibrary();localStorage.setItem('sat-library-change',crypto.randomUUID());}
+function invalidateLibrary() {
+  catalogCache = null;
+}
+window.addEventListener('storage', (e) => {
+  if (e.key === 'sat-library-change') {
+    invalidateLibrary();
+    render();
+  }
+});
+function libraryChanged() {
+  invalidateLibrary();
+  localStorage.setItem('sat-library-change', crypto.randomUUID());
+}
 let renderId = 0,
   controller,
   store,
@@ -68,7 +80,7 @@ async function save(fn, refresh = true) {
   state = await store(fn);
   if (refresh) await render();
 }
-async function start(qs, mode) {
+async function start(qs, mode, smartPrefs) {
   if (!qs.length) {
     toast('No matching questions.');
     return;
@@ -84,6 +96,7 @@ async function start(qs, mode) {
   await save((s) => {
     if (s.session?.id !== previous)
       throw Error('Session changed in another tab. Refresh and try again.');
+    if (mode === 'smart') s.settings.smart = smartPrefs;
     s.session = makeSession(qs, mode, crypto.randomUUID(), Date.now());
     if (mode === 'timed') s.session.deadline = Date.now() + qs.length * 90000;
   }, false);
@@ -114,20 +127,22 @@ async function render() {
   }
   if (ticket !== renderId) return;
   const module = await import(
-    route === 'imports' ? './views/imports.js' : route === 'exam'
-      ? './views/exam.js'
-      : route === 'session'
-        ? './views/session.js'
-        : route === 'bank' || route === 'diagnostic'
-          ? './views/bank.js'
-          : route === 'trainer'
-            ? './views/trainer.js'
-            : route === 'settings'
-              ? './views/settings.js'
-              : './views/workspace.js'
+    route === 'imports'
+      ? './views/imports.js'
+      : route === 'exam'
+        ? './views/exam.js'
+        : route === 'session'
+          ? './views/session.js'
+          : route === 'bank' || route === 'diagnostic'
+            ? './views/bank.js'
+            : route === 'trainer'
+              ? './views/trainer.js'
+              : route === 'settings'
+                ? './views/settings.js'
+                : './views/workspace.js'
   );
   if (ticket !== renderId) return;
-  const all = [...builtin,...await libraryBank(), ...state.imported],
+  const all = [...builtin, ...(await libraryBank()), ...state.imported],
     bank = currentBank(all).filter((q) => !reserved(q));
   if (ticket !== renderId) return;
   const view = module.view({

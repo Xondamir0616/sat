@@ -7,12 +7,15 @@ DEST = ROOT / 'dist' / 'SAT-Training-Lab.zip'
 FILES = [
     '.env.example', 'AGENTS.md', 'CONTRIBUTING.md', 'README.md', 'START.bat',
     'RUN-TESTS.bat', 'launch.sh', 'package.json', 'packaging/build_windows.py',
-    'server/vendor/pdf-reader.zip',
+    'server/vendor/pdf-reader.zip', 'server/server.py', 'server/study_tools.py', 'server/pdf_worker.py',
+    'server/bank_schema.py','server/bank_parser.py','server/bulk_store.py','server/bulk_worker.py',
+    'server/bulk_api.py','server/library_backup.py','server/page_worker.py',
+    'tests/bulk_tests.py','tests/bulk_browser.py','tests/bulk_benchmark.py',
     'packaging/vendor_pdf.py', 'tests/exam_browser.py', 'tests/browser_smoke.py', 'tests/run_tests.py',
     'web/index.html', 'web/data/questions.json', 'web/data/lessons.json',
-    'web/data/taxonomy.json',
+    'web/data/taxonomy.json','web/data/category-ids.json',
 ]
-SOURCE_PATTERNS = ['server/*.py','tests/bulk*.py','web/js/**/*.js', 'web/css/*.css', 'tests/frontend/*.test.js', 'docs/*.md']
+SOURCE_PATTERNS = ['web/js/**/*.js', 'web/css/*.css', 'tests/frontend/*.test.js', 'docs/*.md']
 
 def build():
     files = [ROOT / name for name in FILES]

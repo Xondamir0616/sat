@@ -1,0 +1,79 @@
+{
+  "information-and-ideas": {
+    "label": "Information and Ideas",
+    "section": "Reading and Writing",
+    "skills": {
+      "central-ideas-and-details": "Central Ideas and Details",
+      "inferences": "Inferences",
+      "command-of-evidence": "Command of Evidence"
+    }
+  },
+  "craft-and-structure": {
+    "label": "Craft and Structure",
+    "section": "Reading and Writing",
+    "skills": {
+      "words-in-context": "Words in Context",
+      "text-structure-and-purpose": "Text Structure and Purpose",
+      "cross-text-connections": "Cross-Text Connections"
+    }
+  },
+  "expression-of-ideas": {
+    "label": "Expression of Ideas",
+    "section": "Reading and Writing",
+    "skills": {
+      "transitions": "Transitions",
+      "rhetorical-synthesis": "Rhetorical Synthesis"
+    }
+  },
+  "standard-english-conventions": {
+    "label": "Standard English Conventions",
+    "section": "Reading and Writing",
+    "skills": {
+      "boundaries": "Boundaries",
+      "form-structure-and-sense": "Form, Structure, and Sense"
+    }
+  },
+  "algebra": {
+    "label": "Algebra",
+    "section": "Math",
+    "skills": {
+      "linear-equations-in-one-variable": "Linear equations in one variable",
+      "linear-functions": "Linear functions",
+      "linear-inequalities-in-one-or-two-variables": "Linear inequalities in one or two variables",
+      "linear-equations-in-two-variables": "Linear equations in two variables",
+      "systems-of-two-linear-equations-in-two-variables": "Systems of two linear equations in two variables"
+    }
+  },
+  "advanced-math": {
+    "label": "Advanced Math",
+    "section": "Math",
+    "skills": {
+      "nonlinear-equations-in-one-variable-and-systems-of-equations-in-two-variables": "Nonlinear equations in one variable and systems of equations in two variables",
+      "equivalent-expressions": "Equivalent expressions",
+      "nonlinear-functions": "Nonlinear functions"
+    }
+  },
+  "problem-solving-and-data-analysis": {
+    "label": "Problem-Solving and Data Analysis",
+    "section": "Math",
+    "skills": {
+      "ratios-rates-proportional-relationships-and-units": "Ratios, rates, proportional relationships, and units",
+      "probability-and-conditional-probability": "Probability and conditional probability",
+      "one-variable-data-distributions-and-measures-of-center-and-spread": "One-variable data: Distributions and measures of center and spread",
+      "percentages": "Percentages",
+      "two-variable-data-models-and-scatterplots": "Two-variable data: Models and scatterplots",
+      "inference-from-sample-statistics-and-margin-of-error": "Inference from sample statistics and margin of error",
+      "evaluating-statistical-claims-observational-studies-and-experiments": "Evaluating statistical claims: Observational studies and experiments"
+    }
+  },
+  "geometry-and-trigonometry": {
+    "label": "Geometry and Trigonometry",
+    "section": "Math",
+    "skills": {
+      "area-and-volume": "Area and volume",
+      "lines-angles-and-triangles": "Lines, angles, and triangles",
+      "circles": "Circles",
+      "right-triangles-and-trigonometry": "Right triangles and trigonometry"
+    }
+  }
+}

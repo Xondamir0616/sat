@@ -1,0 +1,146 @@
+"""Clean Chromium workflow for migration, bulk review, practice, disable and remove."""
+
+import json
+import os
+import shutil
+import tempfile
+import threading
+from pathlib import Path
+from playwright.sync_api import expect, sync_playwright
+from bulk_tests import question, synthetic_pdf
+from server import create
+
+
+def exercise(browser, url, tmp):
+    ctx = browser.new_context(accept_downloads=True)
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(url + "data/taxonomy.json")
+    page.evaluate("""async()=>{
+       const {initial,makeSession,record,key}=await import('/js/core/model.js');
+       const q=(await(await fetch('/data/questions.json')).json()).questions[0];
+       const s=initial();s.imported.push({...q,version:9});s.marks.push(key(q));
+       s.session=makeSession([q],'practice','old-session',Date.now());record(s,s.session,0,Date.now());s.session.done=true;
+       const req=indexedDB.open('sat-training-lab',1);
+       await new Promise((resolve,reject)=>{
+         req.onupgradeneeded=()=>req.result.createObjectStore('profile');
+         req.onsuccess=()=>{const db=req.result,tx=db.transaction('profile','readwrite');tx.objectStore('profile').put(s,'local');tx.oncomplete=()=>{db.close();resolve()};tx.onerror=reject;};
+       });
+    }""")
+    page.goto(url + "#/imports")
+    expect(page.get_by_role("heading", name="Import Center")).to_be_visible()
+    state = """async()=>{const {openStore}=await import('/js/core/db.js');return await(await openStore(()=>{}))();}"""
+    migrated = page.evaluate(state)
+    assert (
+        len(migrated["attempts"]) == 1
+        and migrated["imported"][0]["version"] == 9
+        and migrated["marks"]
+        and migrated["session"]["done"]
+    )
+    pack = {"schemaVersion": 1, "questions": [question(622)]}
+    job = "bank-test.json"
+    page.locator("input[type=file]").set_input_files(
+        dict(name=job, mimeType="application/json", buffer=json.dumps(pack).encode())
+    )
+    page.get_by_role("button", name="Preview questions").click()
+    expect(page.get_by_text("Add 622 and 1.", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Confirm eligible questions").click()
+    expect(page.get_by_text(job + " · 1")).to_be_visible()
+    page.goto(url + "#/bank")
+    page.get_by_label("Source", exact=True).select_option(label=job)
+    page.get_by_label("Set size").fill("1")
+    page.get_by_label("Mode", exact=True).select_option("smart")
+    page.get_by_role("button", name="Start set").click()
+    expect(page.get_by_role("heading", name="Add 622 and 1.")).to_be_visible()
+    page.get_by_role("button", name="Skip", exact=True).click()
+    page.get_by_role("button", name="Finish set").click()
+    page.goto(url + "#/imports")
+    page.get_by_role("button", name="Disable collection").click()
+    expect(page.get_by_role("button", name="Enable collection")).to_be_visible()
+    page.on("dialog", lambda dialog: dialog.accept())
+    page.get_by_role("button", name="Remove source").click()
+    expect(page.get_by_role("button", name="Remove source")).to_have_count(0)
+    stored = page.evaluate(state)
+    assert stored["attempts"][-1]["question"]["stem"] == "Add 622 and 1."
+    page.goto(url + "#/settings")
+    with page.expect_download() as dl:
+        page.get_by_role("button", name="Export progress").click()
+    page.get_by_text("Restore or erase progress", exact=True).click()
+    page.get_by_label("Restore profile backup").set_input_files(
+        dict(
+            name="large-profile.json",
+            mimeType="application/json",
+            buffer=Path(dl.value.path()).read_bytes(),
+        )
+    )
+    page.get_by_role("button", name="Confirm import").click()
+    expect(page.get_by_role("status")).to_have_text("Import complete.")
+    page.goto(url + "#/imports")
+    path = tmp / "graph.pdf"
+    synthetic_pdf(
+        path,
+        [
+            [
+                "Question ID: graph-42",
+                "Section: Math",
+                "Domain: Algebra",
+                "Skill: Linear functions",
+                "Difficulty: easy",
+                "Question: Read the graph.",
+                "[vector]",
+                "Correct Answer: 4",
+            ]
+        ],
+    )
+    page.locator("input[type=file]").set_input_files(path)
+    page.get_by_role("button", name="Preview questions").click()
+    page.get_by_text("Review or edit question").click()
+    page.get_by_label("Image description").fill("Two line segments")
+    if shutil.which("pdftoppm"):
+        page.get_by_role("button", name="View original page").click()
+        canvas = page.locator("canvas.sourcePage")
+        expect(canvas).to_be_visible()
+        b = canvas.bounding_box()
+        canvas.scroll_into_view_if_needed()
+        b = canvas.bounding_box()
+        page.mouse.move(b["x"] + 15, b["y"] + b["height"] * 0.48)
+        page.mouse.down()
+        page.mouse.move(
+            b["x"] + b["width"] * 0.25, b["y"] + b["height"] * 0.62, steps=6
+        )
+        page.mouse.up()
+        page.get_by_role("button", name="Attach selected crop").click()
+        expect(page.get_by_text("Crop attached to this draft.")).to_be_visible()
+    page.get_by_label("I checked the wording", exact=False).check()
+    page.get_by_role("button", name="Save verified draft").click()
+    expect(page.get_by_text("#1 · New", exact=False)).to_be_visible()
+    page.get_by_role("button", name="Confirm eligible questions").click()
+    expect(page.get_by_text("graph.pdf · 1")).to_be_visible()
+    page.goto(url + "#/bank")
+    page.get_by_label("Source", exact=True).select_option(label="graph.pdf")
+    page.get_by_label("Set size").fill("1")
+    page.get_by_role("button", name="Start set").click()
+    expect(page.get_by_role("heading", name="Read the graph.")).to_be_visible()
+    if shutil.which("pdftoppm"):
+        expect(page.get_by_role("img", name="Two line segments")).to_be_visible()
+    assert not errors, errors
+    ctx.close()
+
+
+if __name__ == "__main__":
+    with (
+        tempfile.TemporaryDirectory() as folder,
+        sync_playwright() as p,
+        create(0) as server,
+    ):
+        os.environ["SAT_LIBRARY_DIR"] = folder
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with p.chromium.launch(executable_path=shutil.which("chromium")) as browser:
+                exercise(
+                    browser, f"http://127.0.0.1:{server.server_port}/", Path(folder)
+                )
+        finally:
+            server.shutdown()
+    print("Migration, publication, practice, history, crop and restore passed.")

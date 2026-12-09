@@ -34,6 +34,15 @@ export function validateBackup(data, taxonomy, base) {
       ['en', 'ru'].includes(c.language) &&
       typeof c.sound === 'boolean',
   );
+  if (c.smart !== undefined)
+    check(
+      obj(c.smart) &&
+        Number.isSafeInteger(c.smart.mathPercent) &&
+        c.smart.mathPercent >= 0 &&
+        c.smart.mathPercent <= 100 &&
+        Number.isSafeInteger(c.smart.dailyCap) &&
+        c.smart.dailyCap >= 1,
+    );
   check(list(s.imported) && list(s.attempts) && obj(s.errors) && list(s.scores) && list(s.marks));
   const accepted = [...base];
   for (let i = 0; i < s.imported.length; i += 1000) {
@@ -88,7 +97,7 @@ export function validateBackup(data, taxonomy, base) {
     check(
       obj(t) &&
         typeof t.id === 'string' &&
-        ['practice', 'timed', 'diagnostic', 'review','smart'].includes(t.mode) &&
+        ['practice', 'timed', 'diagnostic', 'review', 'smart'].includes(t.mode) &&
         list(t.questions) &&
         Number.isInteger(t.index) &&
         t.index >= 0 &&

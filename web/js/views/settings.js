@@ -1,14 +1,21 @@
-import { el, box, btn, label, select, title, download } from '../core/ui.js';
+import { THEMES } from '../core/themes.js';
+import { el, box, btn, label, select, title } from '../core/ui.js';
 import { validatePack, initial } from '../core/model.js';
-function profileWorker(input){
-  return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('../core/profile-worker.js',import.meta.url),{type:'module'});
-    worker.onmessage=e=>{worker.terminate();if(e.data.error)reject(Error(e.data.error));else resolve(e.data.value);};
-    worker.onerror=e=>{worker.terminate();reject(Error(e.message));};
+function profileWorker(input) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('../core/profile-worker.js', import.meta.url), { type: 'module' });
+    worker.onmessage = (e) => {
+      worker.terminate();
+      if (e.data.error) reject(Error(e.data.error));
+      else resolve(e.data.value);
+    };
+    worker.onerror = (e) => {
+      worker.terminate();
+      reject(Error(e.message));
+    };
     worker.postMessage(input);
   });
 }
-import { THEMES } from '../core/themes.js';
 export function view({ state, all, builtin, taxonomy, save, toast }) {
   const cfg = state.settings,
     root = box('stack', title('Settings', 'Preferences and data for this browser profile.'));
@@ -69,7 +76,9 @@ export function view({ state, all, builtin, taxonomy, save, toast }) {
           const f = file.files[0];
           if (!f) return;
           if (f.size > (backup ? 256 : 2) * 1024 * 1024) throw Error('File exceeds the size limit.');
-          const value = backup ? await profileWorker({file:f,taxonomy,base}) : JSON.parse(await f.text());
+          const value = backup
+            ? await profileWorker({ file: f, taxonomy, base })
+            : JSON.parse(await f.text());
           if (!backup) validatePack(value, taxonomy, all);
           candidate = value;
           status.textContent = backup
@@ -118,13 +127,32 @@ export function view({ state, all, builtin, taxonomy, save, toast }) {
         'Progress belongs to this browser profile, address and port. Use a private backup to transfer it.',
       ),
       btn('Export progress', async () => {
-        const url=URL.createObjectURL(await profileWorker({state}));
-        el('a',{href:url,download:'sat-backup.json'}).click();
-        setTimeout(()=>URL.revokeObjectURL(url),5000);
+        const url = URL.createObjectURL(await profileWorker({ state }));
+        el('a', { href: url, download: 'sat-backup.json' }).click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
       }),
-      el('details',{class:'importPanel'},el('summary',{},'Back up imported collections'),el('p',{},'A private library backup includes your PDFs, drafts, images and question versions. Only transfer materials you have permission to copy. Close the server, then run the command from the project folder. Save the progress backup separately.'),
-        el('pre',{},'python3 server/library_backup.py export '+localStorage.getItem('sat-library-id')+' sat-library-backup'),
-        el('p',{},'To restore into this browser’s empty library, replace export with restore. On Windows use py -3.')),
+      el(
+        'details',
+        { class: 'importPanel' },
+        el('summary', {}, 'Back up imported collections'),
+        el(
+          'p',
+          {},
+          'A private library backup includes your PDFs, drafts, images and question versions. Only transfer materials you have permission to copy. Close the server, then run the command from the project folder. Save the progress backup separately.',
+        ),
+        el(
+          'pre',
+          {},
+          'python3 server/library_backup.py export ' +
+            localStorage.getItem('sat-library-id') +
+            ' sat-library-backup',
+        ),
+        el(
+          'p',
+          {},
+          'To restore into this browser’s empty library, replace export with restore. On Windows use py -3.',
+        ),
+      ),
       el(
         'details',
         { class: 'importPanel' },

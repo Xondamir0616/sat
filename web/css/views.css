@@ -660,3 +660,7 @@ body[data-exam] main {
 .importDrop:focus-within,.importDrop.dragging {outline:2px solid currentColor}
 .importFields textarea {min-height:5rem; width:100%}
 .sourcePage {cursor:crosshair;touch-action:none}
+
+.choice { white-space: pre-line; }
+.questionRow, .importFields, .settingsGrid pre { overflow-wrap: anywhere; }
+.settingsGrid pre, .importPanel pre { white-space: pre-wrap; }

@@ -13,7 +13,7 @@ export function tutor(q, language, signal) {
           question: [q.passage, q.stem].filter(Boolean).join('\n'),
           options: (q.options || []).map((o) => o.id + '. ' + o.text).join('\n'),
           key: q.correctOptionId || q.acceptedResponses.join(', '),
-          rationale: q.explanation[language],
+          rationale: q.explanation[language] || q.explanation.en || '',
           language,
         }),
       });

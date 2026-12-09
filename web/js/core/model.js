@@ -84,8 +84,10 @@ export function validatePack(pack, taxonomy, existing = []) {
       !text(q.stem) ||
       typeof q.passage !== 'string' ||
       q.passage.length > 12000 ||
-      !q.explanation || typeof q.explanation !== 'object' || Array.isArray(q.explanation) ||
-      !Object.values(q.explanation).every(v => typeof v === 'string') ||
+      !q.explanation ||
+      typeof q.explanation !== 'object' ||
+      Array.isArray(q.explanation) ||
+      !Object.values(q.explanation).every((v) => typeof v === 'string') ||
       !Array.isArray(q.hints) ||
       !q.hints.every(text)
     )
@@ -99,16 +101,16 @@ export function validatePack(pack, taxonomy, existing = []) {
       fail('Invalid provenance.');
     if (q.tags !== undefined && (!Array.isArray(q.tags) || !q.tags.every(text)))
       fail('Invalid question tags.');
-    if (!Array.isArray(q.assets) || !q.assets.every(a => /^[a-f0-9]{64}$/.test(a?.image) && text(a.alt))) fail('Invalid local image reference.');
+    if (
+      !Array.isArray(q.assets) ||
+      !q.assets.every((a) => /^[a-f0-9]{64}$/.test(a?.image) && text(a.alt))
+    )
+      fail('Invalid local image reference.');
     if (q.type === 'mcq') {
       if (
         !Array.isArray(q.options) ||
         q.options.length !== 4 ||
-        !q.options.every(
-          (o, i) =>
-            o.id === 'ABCD'[i] &&
-            text(o.text),
-        ) ||
+        !q.options.every((o, i) => o.id === 'ABCD'[i] && text(o.text)) ||
         new Set(q.options.map((o) => o.text)).size !== 4 ||
         !q.options.some((o) => o.id === q.correctOptionId)
       )
@@ -206,8 +208,8 @@ export function recommend(state, bank, now) {
   const due = Object.values(state.errors).filter((x) => x.due <= day(now));
   if (due.length)
     return ['Review due questions', due.length + ' questions are ready for spaced review.', 'errors'];
-  const seen = new Set(state.attempts.map(a=>a.questionId));
-  const unseen = bank.filter(q=>!seen.has(q.id));
+  const seen = new Set(state.attempts.map((a) => a.questionId));
+  const unseen = bank.filter((q) => !seen.has(q.id));
   if (!unseen.length)
     return ['Revisit your work', 'You have attempted every question in this bank.', 'bank'];
   const missed = state.attempts.findLast(

@@ -1,4 +1,5 @@
 """Resumable extraction in an isolated subprocess. Stored checkpoints are committed page batches."""
+
 import json
 import os
 import re
@@ -7,136 +8,262 @@ import time
 
 from pathlib import Path
 
-sys.path.insert(0,str(Path(__file__).resolve().parent))
-from bank_parser import parse,split_page,requires_layout_review
-from bulk_store import connection,stage
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bank_parser import parse, split_page, requires_layout_review
+from bulk_store import connection, stage
+
 
 def json_items(path):
     """Incremental JSON object parser; one question and a read buffer in memory."""
-    decoder=json.JSONDecoder()
-    with path.open(encoding='utf-8-sig') as f:
-        buf='';eof=False
+
+    def invalid_number(value):
+        raise ValueError("Invalid JSON number " + value)
+
+    decoder = json.JSONDecoder(parse_constant=invalid_number)
+    with path.open(encoding="utf-8-sig") as f:
+        buf = ""
+        eof = False
+
         def more():
-            nonlocal buf,eof
-            part=f.read(65536);buf+=part;eof=not part
-            if len(buf)>2_100_000:raise ValueError('Oversize or invalid JSON item')
+            nonlocal buf, eof
+            part = f.read(65536)
+            buf += part
+            eof = not part
+            if len(buf) > 2_100_000:
+                raise ValueError("Oversize or invalid JSON item")
+
         def peek():
             nonlocal buf
-            buf=buf.lstrip()
-            while not buf and not eof:more();buf=buf.lstrip()
+            buf = buf.lstrip()
+            while not buf and not eof:
+                more()
+                buf = buf.lstrip()
             return buf[:1]
+
         def take(c):
             nonlocal buf
-            if peek()!=c:raise ValueError('Expected JSON '+c)
-            buf=buf[1:]
+            if peek() != c:
+                raise ValueError("Expected JSON " + c)
+            buf = buf[1:]
+
         def value():
             nonlocal buf
             peek()
             while True:
                 try:
-                    v,n=decoder.raw_decode(buf)
-                    if n==len(buf) and not eof:more();continue
-                    buf=buf[n:];return v
+                    v, n = decoder.raw_decode(buf)
+                    if n == len(buf) and not eof:
+                        more()
+                        continue
+                    buf = buf[n:]
+                    return v
                 except json.JSONDecodeError:
-                    if eof:raise ValueError('Invalid or truncated JSON')
+                    if eof:
+                        raise ValueError("Invalid or truncated JSON")
                     more()
-        take('{');fields=set();version=None
-        while peek()!='}':
-            k=value()
-            if not isinstance(k,str) or k in fields:raise ValueError('Invalid pack header')
-            fields.add(k);take(':')
-            if k=='questions':
-                take('[')
-                if peek()!=']':
+
+        take("{")
+        fields = set()
+        version = None
+        while peek() != "}":
+            k = value()
+            if not isinstance(k, str) or k in fields:
+                raise ValueError("Invalid pack header")
+            fields.add(k)
+            take(":")
+            if k == "questions":
+                take("[")
+                if peek() != "]":
                     while True:
-                        item=value()
-                        if not isinstance(item,dict):raise ValueError('Expected a question object')
+                        item = value()
+                        if not isinstance(item, dict):
+                            raise ValueError("Expected a question object")
                         yield item
-                        if peek()==']':break
-                        take(',')
-                take(']')
-            elif k=='schemaVersion':version=value()
-            else:value()
-            if peek()=='}':break
-            take(',')
-        take('}')
-        if peek() or version!=1 or 'questions' not in fields:raise ValueError('Expected a version 1 JSON question pack')
+                        if peek() == "]":
+                            break
+                        take(",")
+                take("]")
+            elif k == "schemaVersion":
+                version = value()
+            else:
+                value()
+            if peek() == "}":
+                break
+            take(",")
+        take("}")
+        if peek() or version != 1 or "questions" not in fields:
+            raise ValueError("Expected a version 1 JSON question pack")
 
-def run(root,job):
+
+def run(root, job, lease=None):
     with connection(root) as db:
-        j=db.execute('SELECT * FROM jobs WHERE id=?',(job,)).fetchone()
-        path=Path(root)/j['doc'];defaults=json.loads(j['defaults']);defaults['name']=j['name']
-        def checkpoint(**fields):
-            if __name__=='__main__' and len(sys.argv)>3 and os.getppid()!=int(sys.argv[3]):raise SystemExit(2)
-            fields['heartbeat']=time.time()
-            db.execute('UPDATE jobs SET '+','.join(k+'=?' for k in fields)+' WHERE id=?',(*fields.values(),job))
-            db.commit()
-        if j['kind']=='json':
-            n=0
-            for n,item in enumerate(json_items(path),1):
-                if n<=j['processed']:continue
-                stage(db,job,n,item,defaults)
-                if n%64==0:checkpoint(processed=n,found=n)
-            if not n:raise ValueError('Empty question pack')
-            checkpoint(processed=n,total=n,found=n,state='preview');return
-        sys.path.insert(0,str(Path(__file__).resolve().parent/'vendor/pdf-reader.zip'))
-        from pypdf import PdfReader
-        with path.open('rb') as source:
-            reader=PdfReader(source)
-            if reader.is_encrypted:raise ValueError('Encrypted PDF')
-            total=len(reader.pages);checkpoint(total=total)
-            found=j['found']
-            for i in range(j['processed'],total):
-                page=reader.pages[i]
-                txt=page.extract_text() or ''
-                if len(txt)>500000:raise ValueError(f'Page {i+1} exceeds the extraction limit; original retained')
-                stream=page.get_contents()
-                visual=bool(stream and any(op in (b'Do',b'l',b're',b'Ts',b'c',b'sh',b'INLINE IMAGE') for _,op in stream.operations))
-                db.execute('INSERT OR REPLACE INTO pages VALUES (?,?,?,?)',(job,i+1,txt,int(visual)))
-                found+=sum(mark is not None for mark,_ in split_page(txt))
-                if (i+1)%8==0 or i+1==total:checkpoint(processed=i+1,found=found)
-        # Group fragments by explicit ID. Separate answer sheets may occur after all prompts.
-        db.execute('DROP TABLE IF EXISTS temp.fragments')
-        db.execute('CREATE TEMP TABLE fragments(k TEXT COLLATE NOCASE,page INTEGER,seq INTEGER,raw TEXT,visual INTEGER,warning TEXT)')
-        db.execute('CREATE INDEX temp.fragment_id ON fragments(k)')
-        current=None;serial=0
-        for row in db.execute('SELECT * FROM pages WHERE job=? ORDER BY n',(job,)):
-            for marker,raw in split_page(row['text']):
-                warning=''
-                if marker:
-                    current='id:'+marker[0] if marker[0] else 'number:'+str(serial)
-                elif not raw.strip() and row['text'].strip():continue
-                elif not current or not raw.strip():
-                    current='page:'+str(row['n']);warning='Unrecognized or image-only page'
-                elif re.search(r'^\s*(?:correct answer|answer key|rationale|answer\s*:)',raw,re.I):
-                    current='page:'+str(row['n']);warning='Answer page without a matching question ID'
-                serial+=1
-                db.execute('INSERT INTO fragments VALUES (?,?,?,?,?,?)',(current,row['n'],serial,raw,row['visual'],warning))
-            if row['n']%32==0:checkpoint()
-        n=0
-        for k, in db.execute('SELECT k FROM fragments GROUP BY k ORDER BY min(seq)'):
-            n+=1;parts=[];pages=[];warnings=[];length=0;visual=False
-            for f in db.execute('SELECT * FROM fragments WHERE k=? ORDER BY seq',(k,)):
-                length+=len(f['raw'])
-                if length>150000:raise ValueError(f'Unrecognized item boundary near page {f["page"]}; original retained')
-                parts.append(f['raw']);pages.append(f['page']);visual|=bool(f['visual'])
-                if f['warning']:warnings.append(f['warning'])
-            q,issues=parse('\n'.join(parts),k[3:] if k.startswith('id:') else '',sorted(set(pages)))
-            # Text extraction cannot establish that superscripts, paired passages or underlines survived.
-            if requires_layout_review(q,defaults,visual):
-                warnings.append('Verify original notation, formatting and diagrams')
-            if len(parts)>1 and not q['originalId']:warnings.append('Verify continuation without an original ID')
-            stage(db,job,n,q,defaults,warnings+issues)
-            if n%64==0:checkpoint()
-        checkpoint(found=n,state='preview')
+        j = db.execute("SELECT * FROM jobs WHERE id=?", (job,)).fetchone()
+        path = Path(root) / j["doc"]
+        defaults = json.loads(j["defaults"])
+        defaults["name"] = j["name"]
 
-if __name__=='__main__':
-    root,job=sys.argv[1:3]
-    if sys.platform.startswith('linux'):
+        def checkpoint(**fields):
+            if (
+                __name__ == "__main__"
+                and len(sys.argv) > 3
+                and os.getppid() != int(sys.argv[3])
+            ):
+                raise SystemExit(2)
+            fields["heartbeat"] = time.time()
+            updated = db.execute(
+                "UPDATE jobs SET "
+                + ",".join(k + "=?" for k in fields)
+                + " WHERE id=? AND lease IS ?",
+                (*fields.values(), job, lease),
+            )
+            if not updated.rowcount:
+                raise SystemExit(2)
+            db.commit()
+
+        if j["kind"] == "json":
+            n = 0
+            for n, item in enumerate(json_items(path), 1):
+                if n <= j["processed"]:
+                    continue
+                stage(db, job, n, item, defaults)
+                if n % 64 == 0:
+                    checkpoint(processed=n, found=n)
+            if not n:
+                raise ValueError("Empty question pack")
+            checkpoint(processed=n, total=n, found=n, state="preview")
+            return
+        sys.path.insert(
+            0, str(Path(__file__).resolve().parent / "vendor/pdf-reader.zip")
+        )
+        from pypdf import PdfReader
+
+        with path.open("rb") as source:
+            reader = PdfReader(source)
+            if reader.is_encrypted:
+                raise ValueError("Encrypted PDF")
+            total = len(reader.pages)
+            checkpoint(total=total)
+            found = j["found"]
+            for i in range(j["processed"], total):
+                page = reader.pages[i]
+                txt = page.extract_text() or ""
+                if len(txt) > 500000:
+                    raise ValueError(
+                        f"Page {i + 1} exceeds the extraction limit; original retained"
+                    )
+                stream = page.get_contents()
+                visual = bool(
+                    stream
+                    and any(
+                        op in (b"Do", b"l", b"re", b"Ts", b"c", b"sh", b"INLINE IMAGE")
+                        for _, op in stream.operations
+                    )
+                )
+                if stream and not visual:
+                    fonts = {
+                        tuple(args) for args, op in stream.operations if op == b"Tf"
+                    }
+                    visual = len(fonts) > 1 or any(
+                        op == b"TJ"
+                        and any(
+                            isinstance(v, (float, int)) and abs(v) > 100
+                            for v in args[0]
+                        )
+                        for args, op in stream.operations
+                    )
+                db.execute(
+                    "INSERT OR REPLACE INTO pages VALUES (?,?,?,?)",
+                    (job, i + 1, txt, int(visual)),
+                )
+                for ix, (mark, _) in enumerate(split_page(txt)):
+                    if mark:
+                        marker = "id:" + mark[0] if mark[0] else f"number:{i}-{ix}"
+                        found += db.execute(
+                            "INSERT OR IGNORE INTO markers VALUES (?,?)", (job, marker)
+                        ).rowcount
+                if (i + 1) % 8 == 0 or i + 1 == total:
+                    checkpoint(processed=i + 1, found=found)
+        # Group fragments by explicit ID. Separate answer sheets may occur after all prompts.
+        db.execute("DROP TABLE IF EXISTS temp.fragments")
+        db.execute(
+            "CREATE TEMP TABLE fragments(k TEXT COLLATE NOCASE,page INTEGER,seq INTEGER,raw TEXT,visual INTEGER,warning TEXT)"
+        )
+        db.execute("CREATE INDEX temp.fragment_id ON fragments(k)")
+        current = None
+        serial = 0
+        for row in db.execute("SELECT * FROM pages WHERE job=? ORDER BY n", (job,)):
+            for marker, raw in split_page(row["text"]):
+                warning = ""
+                if marker:
+                    current = (
+                        "id:" + marker[0] if marker[0] else "number:" + str(serial)
+                    )
+                elif not raw.strip() and row["text"].strip():
+                    continue
+                elif not current or not raw.strip():
+                    current = "page:" + str(row["n"])
+                    warning = "Unrecognized or image-only page"
+                elif re.search(
+                    r"^\s*(?:correct answer|answer key|rationale|answer\s*:)", raw, re.I
+                ):
+                    current = "page:" + str(row["n"])
+                    warning = "Answer page without a matching question ID"
+                serial += 1
+                db.execute(
+                    "INSERT INTO fragments VALUES (?,?,?,?,?,?)",
+                    (current, row["n"], serial, raw, row["visual"], warning),
+                )
+            if row["n"] % 32 == 0:
+                checkpoint()
+        n = 0
+        for (k,) in db.execute("SELECT k FROM fragments GROUP BY k ORDER BY min(seq)"):
+            n += 1
+            parts = []
+            pages = []
+            warnings = []
+            length = 0
+            visual = False
+            for f in db.execute("SELECT * FROM fragments WHERE k=? ORDER BY seq", (k,)):
+                length += len(f["raw"])
+                if length > 150000:
+                    raise ValueError(
+                        f"Unrecognized item boundary near page {f['page']}; original retained"
+                    )
+                parts.append(f["raw"])
+                pages.append(f["page"])
+                visual |= bool(f["visual"])
+                if f["warning"]:
+                    warnings.append(f["warning"])
+            q, issues = parse(
+                "\n".join(parts),
+                k[3:] if k.startswith("id:") else "",
+                sorted(set(pages)),
+            )
+            # Text extraction cannot establish that superscripts, paired passages or underlines survived.
+            if requires_layout_review(q, defaults, visual):
+                warnings.append("Verify original notation, formatting and diagrams")
+            if len(parts) > 1 and not q["originalId"]:
+                warnings.append("Verify continuation without an original ID")
+            stage(db, job, n, q, defaults, warnings + issues)
+            if n % 64 == 0:
+                checkpoint()
+        checkpoint(found=n, state="preview")
+
+
+if __name__ == "__main__":
+    root, job = sys.argv[1:3]
+    if sys.platform.startswith("linux"):
         import resource
-        cap=int(os.environ.get('SAT_IMPORT_MEMORY_MIB','1024'))*1024*1024
-        resource.setrlimit(resource.RLIMIT_AS,(cap,cap))
-    try:run(root,job)
+
+        cap = int(os.environ.get("SAT_IMPORT_MEMORY_MIB", "1024")) * 1024 * 1024
+        resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
+    lease = sys.argv[4] if len(sys.argv) > 4 else None
+    try:
+        run(root, job, lease)
     except Exception as exc:
-        with connection(root) as db:db.execute("UPDATE jobs SET state='failed',error=? WHERE id=?",(str(exc) or type(exc).__name__,job))
+        with connection(root) as db:
+            db.execute(
+                "UPDATE jobs SET state='failed',error=? WHERE id=? AND lease IS ?",
+                (str(exc) or type(exc).__name__, job, lease),
+            )
         sys.exit(1)

@@ -125,9 +125,14 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
         box(
           'card stack',
           box('spread', el('small', {}, q.skill), el('span', { class: 'pill' }, 'Due ' + e.due)),
-          el('h3', {}, q.stem), ...images(q),
+          el('h3', {}, q.stem),
+          ...images(q),
           q.passage ? el('p', {}, q.passage) : null,
-          el('p', {}, q.explanation[settings.language] || q.explanation.en || 'The source has no explanation.'),
+          el(
+            'p',
+            {},
+            q.explanation[settings.language] || q.explanation.en || 'The source has no explanation.',
+          ),
           el(
             'details',
             {},

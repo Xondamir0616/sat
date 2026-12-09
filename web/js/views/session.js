@@ -49,7 +49,8 @@ export function view({ state, bank, save, go, start, render, signal }) {
         box(
           'card',
           el('small', {}, a.question.domain),
-          el('h3', {}, a.question.stem), ...images(a.question),
+          el('h3', {}, a.question.stem),
+          ...images(a.question),
           el(
             'p',
             {},
@@ -57,14 +58,20 @@ export function view({ state, bank, save, go, start, render, signal }) {
               ' · Your answer: ' +
               (a.response || '—'),
           ),
-          el('p', {}, a.question.explanation[lang] || a.question.explanation.en || 'The source has no explanation.'),
+          el(
+            'p',
+            {},
+            a.question.explanation[lang] ||
+              a.question.explanation.en ||
+              'The source has no explanation.',
+          ),
           tutor(a.question, lang, signal),
         ),
       );
     return root;
   }
   const feedback = !!s.submitted[i],
-    immediate = ['practice', 'review','smart'].includes(s.mode);
+    immediate = ['practice', 'review', 'smart'].includes(s.mode);
   let activeSince = document.visibilityState === 'visible' ? performance.now() : null;
   function elapsed() {
     if (activeSince === null) return 0;
