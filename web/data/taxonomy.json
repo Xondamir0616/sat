@@ -20,7 +20,9 @@
   "Algebra": [
     "Linear equations in one variable",
     "Linear functions",
-    "Linear inequalities in one or two variables"
+    "Linear inequalities in one or two variables",
+    "Linear equations in two variables",
+    "Systems of two linear equations in two variables"
   ],
   "Advanced Math": [
     "Nonlinear equations in one variable and systems of equations in two variables",
@@ -30,11 +32,16 @@
   "Problem-Solving and Data Analysis": [
     "Ratios, rates, proportional relationships, and units",
     "Probability and conditional probability",
-    "One-variable data: Distributions and measures of center and spread"
+    "One-variable data: Distributions and measures of center and spread",
+    "Percentages",
+    "Two-variable data: Models and scatterplots",
+    "Inference from sample statistics and margin of error",
+    "Evaluating statistical claims: Observational studies and experiments"
   ],
   "Geometry and Trigonometry": [
     "Area and volume",
     "Lines, angles, and triangles",
-    "Circles"
+    "Circles",
+    "Right triangles and trigonometry"
   ]
 }

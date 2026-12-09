@@ -6,6 +6,7 @@ import os
 import json
 import time
 import threading
+from bulk_api import handle as library_request
 from study_tools import explain, extract_pdf
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -27,6 +28,8 @@ class Handler(SimpleHTTPRequestHandler):
         if not self.allowed() or self.headers.get('Origin') != 'http://' + self.headers.get('Host',''):
             self.send_error(403)
             return
+        if self.path.startswith("/api/library/"):
+            return library_request(self)
         routes = {'/api/pdf/text': ('application/pdf', 8*1024*1024), '/api/ai/tutor': ('application/json', 48000)}
         if self.path not in routes:
             self.send_error(404)
@@ -64,6 +67,13 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def do_GET(self):
+        if self.path.startswith("/api/library/"):
+            if not self.allowed():
+                return self.send_error(403)
+            return library_request(self)
+        super().do_GET()
+
     def send_head(self):
         if not self.allowed():
             self.send_error(403)
@@ -81,7 +91,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_error(404)
 
     def end_headers(self):
-        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; img-src 'self' blob:; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Cache-Control', 'no-cache')
         super().end_headers()
