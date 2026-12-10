@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+import shutil
+import struct
 import sys
 import tempfile
 import unittest
@@ -119,6 +121,69 @@ class BulkTests(unittest.TestCase):
             json.dumps({"schemaVersion": 1, "questions": qs}).encode(),
         )
         run(self.root, id)
+
+    def test_tabular_export_preserves_question_band_and_refuses_ambiguous_keys(self):
+        from table_export import unpack_header
+        from bank_parser import parse
+
+        table = [
+            "Assessment T est Domain Skill Difficulty",
+            "SA T Math Algebra Linear equations in one",
+            "variable",
+            "Hard",
+            "Question",
+        ]
+        raw = "\n".join(
+            table
+            + [
+                "Solve the equation shown.",
+                "Correct Answer: 17",
+                "Rationale",
+                "The expression simplifies.",
+            ]
+        )
+        normalized, matched = unpack_header(raw)
+        self.assertTrue(matched)
+        q, issues = parse(normalized, "q17", [1])
+        self.assertEqual(
+            (q["section"], q["skill"], q["difficulty"], q["acceptedResponses"]),
+            ("Math", "Linear equations in one variable", "Hard", ["17"]),
+        )
+        self.assertNotIn("Assessment", q["stem"])
+        self.assertFalse(unpack_header(raw.replace("Algebra", "Unknown Domain"))[1])
+        self.assertTrue(
+            unpack_header(
+                raw.replace(
+                    "SA T Math Algebra Linear equations in one\nvariable",
+                    "SAT Reading and Writing Craft and Structure Words in Context",
+                )
+            )[1]
+        )
+        path = self.root / "tabular.pdf"
+        pages = [
+            ["Question ID: q17"] + raw.splitlines(),
+            ["Question ID: q18"] + raw.splitlines() + ["Correct Answer: 18"],
+        ]
+        synthetic_pdf(path, pages)
+        source(self.root, "table", "pdf", path)
+        run(self.root, "table")
+        with connection(self.root) as db:
+            rows = list(db.execute("SELECT status,data FROM candidates ORDER BY n"))
+            self.assertEqual(rows[1]["status"], "Needs Review")
+            if shutil.which("pdftoppm") and shutil.which("pdftotext"):
+                self.assertEqual(rows[0]["status"], "New")
+                q = json.loads(rows[0]["data"])
+                png = db.execute(
+                    "SELECT png FROM images WHERE hash=?", (q["assets"][0]["image"],)
+                ).fetchone()[0]
+                width, height = struct.unpack(">II", png[16:24])
+                self.assertEqual(width, 1224)
+                self.assertTrue(30 < height < 80)
+                self.assertEqual(publish(db, "table"), {"New": 1})
+            else:
+                self.assertEqual(rows[0]["status"], "Needs Review")
+                self.assertEqual(publish(db, "table"), {})
+                self.assertFalse(db.execute("SELECT 1 FROM collections").fetchone())
 
     def test_category_ids_and_aliases(self):
         from bank_schema import CATEGORIES, TAXONOMY, canonical, validate

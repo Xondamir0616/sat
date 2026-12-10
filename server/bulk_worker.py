@@ -1,5 +1,6 @@
 """Resumable extraction in an isolated subprocess. Stored checkpoints are committed page batches."""
 
+import hashlib
 import json
 import os
 import re
@@ -9,6 +10,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from table_export import unpack_header, source_image
 from bank_parser import parse, split_page, requires_layout_review
 from bulk_store import connection, stage
 
@@ -263,18 +265,55 @@ def run(root, job, lease=None):
                 warnings.append(
                     "Fragment exceeds the text limit. Review the original pages and enter the question."
                 )
+            raw, table = unpack_header("\n".join(parts))
             q, issues = parse(
-                "\n".join(parts),
+                raw,
                 k[3:] if k.startswith("id:") else "",
                 sorted(set(pages)),
             )
             # Text extraction cannot establish that superscripts, paired passages or underlines survived.
             if requires_layout_review(q, defaults, visual):
-                warnings.append("Verify original notation, formatting and diagrams")
+                image = None
+                if (
+                    table
+                    and len(q["sourcePages"]) == 1
+                    and q["originalId"]
+                    and not warnings
+                    and not issues
+                ):
+                    image = source_image(path, pages[0], q, root)
+                if image:
+                    digest = hashlib.sha256(image).hexdigest()
+                    db.execute(
+                        "INSERT OR IGNORE INTO images VALUES (?,?)", (digest, image)
+                    )
+                    q["assets"] = [
+                        {
+                            "image": digest,
+                            "alt": "Original question "
+                            + q["originalId"]
+                            + " from page "
+                            + str(pages[0]),
+                        }
+                    ]
+                    q["stem"] = "Use the original question shown below."
+                    q["passage"] = ""
+                    if q["type"] == "mcq":
+                        q["options"] = [
+                            {
+                                "id": letter,
+                                "text": "Choice "
+                                + letter
+                                + " in the original question",
+                            }
+                            for letter in "ABCD"
+                        ]
+                else:
+                    warnings.append("Verify original notation, formatting and diagrams")
             if len(parts) > 1 and not q["originalId"]:
                 warnings.append("Verify continuation without an original ID")
             stage(db, job, n, q, defaults, warnings + issues)
-            if n % 64 == 0:
+            if table or n % 64 == 0:
                 checkpoint()
         checkpoint(found=n, state="preview")
 

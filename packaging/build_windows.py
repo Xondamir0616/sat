@@ -8,7 +8,7 @@ FILES = [
     '.env.example', 'AGENTS.md', 'CONTRIBUTING.md', 'README.md', 'START.bat',
     'RUN-TESTS.bat', 'launch.sh', 'package.json', 'packaging/build_windows.py',
     'server/vendor/pdf-reader.zip', 'server/server.py', 'server/study_tools.py', 'server/pdf_worker.py',
-    'server/bank_schema.py','server/bank_parser.py','server/bulk_store.py','server/bulk_worker.py',
+    'server/bank_schema.py','server/bank_parser.py','server/table_export.py','server/bulk_store.py','server/bulk_worker.py',
     'server/bulk_api.py','server/library_backup.py','server/page_worker.py','server/worker_limits.py',
     'tests/bulk_tests.py','tests/bulk_browser.py','tests/bulk_benchmark.py',
     'packaging/vendor_pdf.py', 'tests/exam_browser.py', 'tests/browser_smoke.py', 'tests/run_tests.py',
