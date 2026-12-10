@@ -145,7 +145,7 @@ export function view({ state, all, builtin, taxonomy, save, toast }) {
           {},
           'python3 server/library_backup.py export ' +
             localStorage.getItem('sat-library-id') +
-            ' sat-library-backup',
+            ' ../sat-library-backup',
         ),
         el(
           'p',

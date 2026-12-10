@@ -11,6 +11,7 @@ PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,name TEXT,kind TEXT,doc TEXT,size INTEGER,state TEXT,
  expected INTEGER,defaults TEXT,total INTEGER DEFAULT 0,processed INTEGER DEFAULT 0,found INTEGER DEFAULT 0,error TEXT DEFAULT '',heartbeat REAL DEFAULT 0,lease TEXT);
 CREATE TABLE IF NOT EXISTS markers(job TEXT,marker TEXT COLLATE NOCASE,PRIMARY KEY(job,marker));
+CREATE TABLE IF NOT EXISTS page_errors(job TEXT,n INTEGER,error TEXT,PRIMARY KEY(job,n));
 CREATE TABLE IF NOT EXISTS pages(job TEXT,n INTEGER,text TEXT,visual INTEGER,PRIMARY KEY(job,n));
 CREATE TABLE IF NOT EXISTS candidates(job TEXT,n INTEGER,data TEXT,status TEXT,reason TEXT,PRIMARY KEY(job,n));
 CREATE TABLE IF NOT EXISTS staged_keys(job TEXT,n INTEGER,id TEXT,body TEXT,answer TEXT,signature TEXT,linked TEXT,PRIMARY KEY(job,n));
@@ -57,10 +58,17 @@ def classify(db, q, linked=None):
     if not prev:
         return "New", id_, 1
     exact = db.execute(
-        "SELECT v FROM revisions WHERE id=? AND signature=? ORDER BY v DESC LIMIT 1",
+        "SELECT v,json_extract(data,'$.provenance.reviewStatus') reviewed FROM revisions WHERE id=? AND signature=? ORDER BY v DESC LIMIT 1",
         (prev["id"], signature),
     ).fetchone()
     if exact:
+        if (
+            q["provenance"]["reviewStatus"] == "reviewed"
+            and exact["reviewed"] == "draft"
+        ):
+            if prev["answer"] != answer:
+                return "Conflicting key", prev["id"], prev["v"] + 1
+            return "Updated", prev["id"], prev["v"] + 1
         return "Duplicate", prev["id"], exact[0]
     if prev["answer"] != answer:
         return "Conflicting key", prev["id"], prev["v"] + 1

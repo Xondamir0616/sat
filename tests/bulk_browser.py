@@ -89,6 +89,8 @@ def exercise(browser, url, tmp):
                 "Difficulty: easy",
                 "Question: Read the graph.",
                 "[vector]",
+                "[table]",
+                "[formula]",
                 "Correct Answer: 4",
             ]
         ],
@@ -99,6 +101,9 @@ def exercise(browser, url, tmp):
     page.get_by_label("Image description").fill("Two line segments")
     if shutil.which("pdftoppm"):
         page.get_by_role("button", name="View original page").click()
+        if shutil.which("tesseract"):
+            page.get_by_role("button", name="Read this page with local OCR").click()
+            expect(page.get_by_label("OCR transcription")).to_be_visible(timeout=30000)
         canvas = page.locator("canvas.sourcePage")
         expect(canvas).to_be_visible()
         b = canvas.bounding_box()
@@ -124,6 +129,12 @@ def exercise(browser, url, tmp):
     expect(page.get_by_role("heading", name="Read the graph.")).to_be_visible()
     if shutil.which("pdftoppm"):
         expect(page.get_by_role("img", name="Two line segments")).to_be_visible()
+        loaded = page.get_by_role("img", name="Two line segments").evaluate("""async img=>{
+          await img.decode();const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+          const ctx=c.getContext('2d');ctx.drawImage(img,0,0);const rgba=ctx.getImageData(0,0,c.width,c.height).data;
+          return c.width<1600 && c.height<1000 && rgba.some((v,i)=>i%4!==3 && v<180);
+        }""")
+        assert loaded, "Expected a nonempty cropped diagram"
     assert not errors, errors
     ctx.close()
 

@@ -7,3 +7,27 @@ Reference baseline: the supplied IELTS code reported 71 Python cases, one browse
 SAT checks cover MCQ and rational SPR grading, malformed imports, question versions, independent attempts, review intervals, planner defaults, calculator arithmetic, backup shape and loopback request boundaries. Browser checks cover immediate answer reload, Error Lab notes, repeats, import/export, diagnostic feedback, navigation and narrow layout. Native Windows, Firefox, assistive technology and full WCAG conformance remain unverified.
 
 Run `python3 tests/exam_browser.py` for full-screen Math practice, answer and flag recovery, the four-module rehearsal and PDF-to-bank authoring in a clean Chromium profile. Node tests exercise both full-form branches using test-only pools. The AI transport is tested with a mocked local model response.
+
+## Bulk library acceptance
+
+Run these from the project root on a development machine with Chromium and Python Playwright:
+
+```sh
+bash launch.sh test
+python3 tests/browser_smoke.py
+python3 tests/exam_browser.py
+python3 tests/bulk_browser.py
+python3 tests/bulk_benchmark.py
+```
+
+The bulk browser test seeds a v1 profile, loads the normal application, verifies the migrated attempt and bookmark, publishes a local collection, completes Smart Practice, disables and removes the collection, then restores the progress backup. With Poppler installed it also selects an answer-free page crop and loads it in practice. With Tesseract installed it checks on-demand page OCR. The Python suite covers MCQ/SPR parsing, paired passages, ambiguous visual content, source-page and key matching, missing keys, taxonomy, duplicate membership, conflicting keys, revision history, resume, SQLite snapshots and the private backup CLI.
+
+Linux measurements on synthetic fixtures, 10 December 2026. Elapsed time includes loopback upload, extraction and publication. Memory is the sampled peak resident size of the extraction process. The native PDF renderer, browser, operating-system page cache and HTTP server are outside this measurement.
+
+| Fixture | Processed | Added to practice | Held for review | Elapsed | Worker peak |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 250.54 MiB PDF, 1,165 original synthetic Math prompts | 1,221 pages | 1,109 | 56 | 5.01 s | 63.3 MiB |
+| 1.84 MiB JSON question pack | 10,000 items | 10,000 | 0 | 10.67 s | 13.8 MiB |
+| 1.34 MiB PDF | 3,000 pages | 3,000 | 0 | 3.95 s | 63.5 MiB |
+
+The first PDF contains an unused 250 MiB padding stream to exercise file transport and storage. The actual page content is simple text. The benchmark paused the worker after a committed checkpoint, resumed it and checked the final counts. It also exercised a deep catalog page and an indexed term query scoped to one collection. Differences in fonts, diagrams, scanned pages and layout can substantially change extraction quality, time and memory. The user's 92 MB PDF was unavailable for this run. Native Windows behavior and recognition of that real export remain unverified.

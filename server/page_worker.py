@@ -1,16 +1,19 @@
 """Optional review-only page rasterization and English OCR using local tools."""
 
-import os
 import subprocess
 import sys
 
 
 def render(source, page, target, ocr):
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from worker_limits import limit_memory
+
+    limit_memory()
     if sys.platform.startswith("linux"):
         import resource
 
-        cap = int(os.environ.get("SAT_IMPORT_MEMORY_MIB", "1024")) * 1048576
-        resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
         resource.setrlimit(resource.RLIMIT_FSIZE, (16 * 1048576, 16 * 1048576))
     subprocess.run(
         [

@@ -70,13 +70,17 @@ def synthetic_pdf(path, pages, padding=0):
             )
             content = b"BT /F1 12 Tf 14 TL 24 750 Td\n"
             for line in lines:
-                if line == "[vector]":
+                if line in ("[vector]", "[table]", "[formula]"):
                     continue
                 escaped = (
                     line.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
                 )
                 content += b"(" + escaped.encode() + b") Tj T*\n"
             content += b"ET\n"
+            if "[table]" in lines:
+                content += b"180 330 80 40 re 180 350 m 260 350 l 220 330 m 220 370 l S\nBT /F1 10 Tf 185 355 Td (x) Tj 40 0 Td (y) Tj 0 -20 Td (4) Tj ET\n"
+            if "[formula]" in lines:
+                content += b"BT /F1 15 Tf 35 350 Td (x) Tj /F1 9 Tf 6 Ts (2) Tj 0 Ts ET 30 345 m 70 345 l S BT /F1 12 Tf 40 330 Td (3) Tj ET\n"
             if "[vector]" in lines:
                 content += b"20 300 m 120 300 l 120 450 l S\n"
             obj(
@@ -233,6 +237,44 @@ class BulkTests(unittest.TestCase):
             self.assertEqual(prose["options"][-1]["text"], "tall")
             self.assertEqual(math["acceptedResponses"], ["4"])
             self.assertEqual(rows[1][1], "Needs Review")
+
+    def test_paired_passages_table_and_private_cli_roundtrip(self):
+        import subprocess
+        import os
+        import uuid
+        from bank_parser import parse, requires_layout_review
+
+        text = "Section: Reading and Writing\nDomain: Craft and Structure\nSkill: Cross-Text Connections\nDifficulty: hard\nPassage: Text 1\nA pause, here.\n\nText 2\nA second view.\nQuestion: Which claim fills ___ in Text 2?\nA. One\nB. Two\nC. Three\nD. Four\nCorrect Answer: D"
+        q, issues = parse(text, "pair", [1])
+        self.assertFalse(issues)
+        self.assertIn("A pause, here.\n\nText 2", q["passage"])
+        self.assertTrue(requires_layout_review(q, {}, False))
+        q["stem"] = "Use the table to compare 2^3 and 2/3."
+        self.assertTrue(requires_layout_review(q, {}, False))
+        self.pack("backed", [question(21)])
+        with connection(self.root) as db:
+            publish(db, "backed")
+        base = self.root / "private"
+        base.mkdir()
+        first, second = uuid.uuid4().hex, uuid.uuid4().hex
+        initialize(base / first)
+        copy_snapshot(self.root, base / first, False)
+        env = {**os.environ, "SAT_LIBRARY_DIR": str(base)}
+        for op, token in [("export", first), ("restore", second)]:
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "server/library_backup.py"),
+                    op,
+                    token,
+                    str(self.root / "portable"),
+                ],
+                env=env,
+                check=True,
+                capture_output=True,
+            )
+        with connection(base / second) as db:
+            self.assertEqual(len(catalog(db, 0, 10)), 1)
 
     def test_resume_json_checkpoint(self):
         qs = [question(i) for i in range(256)]

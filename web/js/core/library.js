@@ -1,15 +1,21 @@
 let libraryId;
-function headers(type) {
+async function headers(type) {
   if (!libraryId) {
-    libraryId = localStorage.getItem('sat-library-id') || crypto.randomUUID().replaceAll('-', '');
-    localStorage.setItem('sat-library-id', libraryId);
+    function initialize() {
+      const key = localStorage.getItem('sat-library-id') || crypto.randomUUID().replaceAll('-', '');
+      localStorage.setItem('sat-library-id', key);
+      return key;
+    }
+    libraryId = navigator.locks
+      ? await navigator.locks.request('sat-library-init', initialize)
+      : initialize();
   }
   return { 'X-SAT-Library': libraryId, ...(type ? { 'Content-Type': type } : {}) };
 }
 export async function request(op, params = {}, body, type = 'application/json') {
   const response = await fetch('/api/library/' + op + '?' + new URLSearchParams(params), {
     method: body === undefined ? 'GET' : 'POST',
-    headers: headers(body === undefined ? null : type),
+    headers: await headers(body === undefined ? null : type),
     body: body === undefined ? undefined : body instanceof Blob ? body : JSON.stringify(body),
   });
   if (!response.ok) throw Error((await response.json()).error || 'Library unavailable');

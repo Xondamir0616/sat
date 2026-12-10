@@ -33,7 +33,12 @@ def directory():
         or os.environ.get("XDG_DATA_HOME")
         or Path.home() / ".local/share"
     )
-    return Path(os.environ.get("SAT_LIBRARY_DIR", home / "sat-training-lab"))
+    path = Path(os.environ.get("SAT_LIBRARY_DIR", home / "sat-training-lab")).resolve()
+    if path.is_relative_to(Path(__file__).resolve().parents[1]):
+        raise ValueError(
+            "Choose a private library directory outside the application folder."
+        )
+    return path
 
 
 def open_library(token):
@@ -59,6 +64,14 @@ def open_library(token):
                     db.execute(
                         "UPDATE jobs SET state='paused',lease=NULL WHERE state IN ('queued','running')"
                     )
+                    known = {r[0] for r in db.execute("SELECT DISTINCT doc FROM jobs")}
+                for path in root.iterdir():
+                    if (
+                        re.fullmatch("[a-f0-9]{64}", path.name)
+                        and path.name not in known
+                        and path.is_file()
+                    ):
+                        path.unlink()
                 for f in root.glob("*.part"):
                     f.unlink(missing_ok=True)
             except Exception:
@@ -435,6 +448,7 @@ def handle(h):
                             raise ValueError("Pause the import first")
                         for table in (
                             "markers",
+                            "page_errors",
                             "pages",
                             "candidates",
                             "staged_keys",

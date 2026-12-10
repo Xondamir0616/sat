@@ -10,7 +10,7 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
-from bulk_api import open_library
+from bulk_api import open_library, directory
 from bulk_store import connection, initialize
 
 
@@ -50,6 +50,12 @@ def copy_snapshot(source, dest, restoring):
 
 
 def transfer(mode, token, folder):
+    if not re.fullmatch("[0-9a-f]{32}", token):
+        raise ValueError("Invalid library ID")
+    if mode == "export" and not (directory() / token / "library.sqlite").is_file():
+        raise ValueError("Source library does not exist")
+    if folder.resolve().is_relative_to(Path(__file__).resolve().parents[1]):
+        raise ValueError("Choose a backup directory outside the application folder")
     root = open_library(token)
     if mode == "export":
         if folder.exists():

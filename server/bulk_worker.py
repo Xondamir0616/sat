@@ -90,9 +90,37 @@ def json_items(path):
             if peek() == "}":
                 break
             take(",")
+            if peek() == "}":
+                raise ValueError("Trailing comma in pack")
         take("}")
-        if peek() or version != 1 or "questions" not in fields:
+        if (
+            peek()
+            or (type(version) is not int or version != 1)
+            or "questions" not in fields
+        ):
             raise ValueError("Expected a version 1 JSON question pack")
+
+
+def extract_page(page):
+    txt = page.extract_text() or ""
+    if len(txt) > 500000:
+        raise ValueError("Page exceeds the extraction limit; original retained")
+    stream = page.get_contents()
+    visual = bool(
+        stream
+        and any(
+            op in (b"Do", b"l", b"re", b"Ts", b"c", b"sh", b"INLINE IMAGE")
+            for _, op in stream.operations
+        )
+    )
+    if stream and not visual:
+        fonts = {tuple(args) for args, op in stream.operations if op == b"Tf"}
+        visual = len(fonts) > 1 or any(
+            op == b"TJ"
+            and any(isinstance(v, (float, int)) and abs(v) > 100 for v in args[0])
+            for args, op in stream.operations
+        )
+    return txt, visual
 
 
 def run(root, job, lease=None):
@@ -136,6 +164,7 @@ def run(root, job, lease=None):
             0, str(Path(__file__).resolve().parent / "vendor/pdf-reader.zip")
         )
         from pypdf import PdfReader
+        from pypdf.errors import PdfReadError
 
         with path.open("rb") as source:
             reader = PdfReader(source)
@@ -145,31 +174,20 @@ def run(root, job, lease=None):
             checkpoint(total=total)
             found = j["found"]
             for i in range(j["processed"], total):
-                page = reader.pages[i]
-                txt = page.extract_text() or ""
-                if len(txt) > 500000:
-                    raise ValueError(
-                        f"Page {i + 1} exceeds the extraction limit; original retained"
-                    )
-                stream = page.get_contents()
-                visual = bool(
-                    stream
-                    and any(
-                        op in (b"Do", b"l", b"re", b"Ts", b"c", b"sh", b"INLINE IMAGE")
-                        for _, op in stream.operations
-                    )
-                )
-                if stream and not visual:
-                    fonts = {
-                        tuple(args) for args, op in stream.operations if op == b"Tf"
-                    }
-                    visual = len(fonts) > 1 or any(
-                        op == b"TJ"
-                        and any(
-                            isinstance(v, (float, int)) and abs(v) > 100
-                            for v in args[0]
-                        )
-                        for args, op in stream.operations
+                try:
+                    txt, visual = extract_page(reader.pages[i])
+                except (
+                    ValueError,
+                    TypeError,
+                    KeyError,
+                    IndexError,
+                    UnicodeError,
+                    PdfReadError,
+                ) as exc:
+                    txt, visual = "", True
+                    db.execute(
+                        "INSERT OR REPLACE INTO page_errors VALUES (?,?,?)",
+                        (job, i + 1, str(exc) or type(exc).__name__),
                     )
                 db.execute(
                     "INSERT OR REPLACE INTO pages VALUES (?,?,?,?)",
@@ -191,7 +209,10 @@ def run(root, job, lease=None):
         db.execute("CREATE INDEX temp.fragment_id ON fragments(k)")
         current = None
         serial = 0
-        for row in db.execute("SELECT * FROM pages WHERE job=? ORDER BY n", (job,)):
+        for row in db.execute(
+            "SELECT p.*,e.error FROM pages p LEFT JOIN page_errors e USING(job,n) WHERE p.job=? ORDER BY p.n",
+            (job,),
+        ):
             for marker, raw in split_page(row["text"]):
                 warning = ""
                 if marker:
@@ -200,9 +221,14 @@ def run(root, job, lease=None):
                     )
                 elif not raw.strip() and row["text"].strip():
                     continue
-                elif not current or not raw.strip():
+                elif not raw.strip():
+                    current = current or "page:" + str(row["n"])
+                    warning = f"Check page {row['n']} against the original: " + (
+                        row["error"] or "image-only or empty page"
+                    )
+                elif not current or current.startswith("page:"):
                     current = "page:" + str(row["n"])
-                    warning = "Unrecognized or image-only page"
+                    warning = "Unrecognized page boundary"
                 elif re.search(
                     r"^\s*(?:correct answer|answer key|rationale|answer\s*:)", raw, re.I
                 ):
@@ -225,15 +251,18 @@ def run(root, job, lease=None):
             visual = False
             for f in db.execute("SELECT * FROM fragments WHERE k=? ORDER BY seq", (k,)):
                 length += len(f["raw"])
-                if length > 150000:
-                    raise ValueError(
-                        f"Unrecognized item boundary near page {f['page']}; original retained"
-                    )
-                parts.append(f["raw"])
+                if length <= 150000:
+                    parts.append(f["raw"])
+
                 pages.append(f["page"])
                 visual |= bool(f["visual"])
                 if f["warning"]:
                     warnings.append(f["warning"])
+            if length > 150000:
+                parts.clear()
+                warnings.append(
+                    "Fragment exceeds the text limit. Review the original pages and enter the question."
+                )
             q, issues = parse(
                 "\n".join(parts),
                 k[3:] if k.startswith("id:") else "",
@@ -252,13 +281,11 @@ def run(root, job, lease=None):
 
 if __name__ == "__main__":
     root, job = sys.argv[1:3]
-    if sys.platform.startswith("linux"):
-        import resource
+    from worker_limits import limit_memory
 
-        cap = int(os.environ.get("SAT_IMPORT_MEMORY_MIB", "1024")) * 1024 * 1024
-        resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
     lease = sys.argv[4] if len(sys.argv) > 4 else None
     try:
+        limit_memory()
         run(root, job, lease)
     except Exception as exc:
         with connection(root) as db:
