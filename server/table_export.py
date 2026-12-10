@@ -94,7 +94,18 @@ def after_label(line, lines, label):
     return " ".join(pieces).strip()
 
 
-def question_bands(pages, question):
+def stated_answer(text, kind):
+    """Read only a complete, explicit first sentence in the source rationale."""
+    pattern = (
+        r"Choice ([A-D]) is correct"
+        if kind == "mcq"
+        else r"The correct answer is ([-−]?(?:\d+/[1-9]\d*|\d+(?:\.\d+)?|\.\d+))"
+    )
+    match = re.match(pattern + r"\.(?=\s|$)", text.strip())
+    return match[1].replace("−", "-") if match and len(match[1]) <= 24 else None
+
+
+def question_bands(pages, question, rationale_key=None):
     numbers = question["sourcePages"]
     dims = [(float(p.attrib["width"]), float(p.attrib["height"])) for p in pages]
     if any(not (0 < w <= 2000 and 0 < h <= 2400) for w, h in dims):
@@ -136,6 +147,14 @@ def question_bands(pages, question):
             keys.append((l, answer_values(key_text)))
         elif re.fullmatch(r"Rationale\s*:?", l.text, re.I):
             rationales.append(l)
+    if rationale_key is not None:
+        if keys or len(rationales) != 1 or len(pages) != 1:
+            raise LayoutError("Cannot isolate the rationale on one question page")
+        heading = rationales[0]
+        following = [line.text for line in lines if line.top >= heading.bottom]
+        if stated_answer(" ".join(following), question["type"]) != rationale_key:
+            raise LayoutError("Text and layout rationale answers disagree")
+        keys = [(heading, (rationale_key,))]
     if not ids or len(starts) != 1 or len(keys) != 1:
         raise LayoutError("Cannot locate a unique question heading and explicit key")
     start = starts[0]
@@ -145,14 +164,14 @@ def question_bands(pages, question):
         or start.page != numbers[0]
     ):
         raise LayoutError("Question and answer headings are out of sequence")
-    if rationales and any(l.position <= end.position for l in rationales):
+    if any(l is not end and l.position <= end.position for l in rationales):
         raise LayoutError("Explanation precedes the explicit answer")
     expected = (
         (question["correctOptionId"],)
         if question["type"] == "mcq"
         else question["acceptedResponses"]
     )
-    if set(expected) != set(values):
+    if rationale_key is None and set(expected) != set(values):
         raise LayoutError("Text and layout answer keys disagree")
     stop = min([end, *stops], key=lambda l: l.position)
     if stop.position <= start.position:
@@ -219,7 +238,7 @@ class Line:
         return self.page, self.top, self.left
 
 
-def source_images(path, question, root):
+def source_images(path, question, root, rationale_key=None):
     numbers = question["sourcePages"]
     if (
         not numbers
@@ -255,7 +274,7 @@ def source_images(path, question, root):
             if len(pages) != len(numbers):
                 raise LayoutError("Incomplete page layout")
             images = []
-            for n, width, y, height in question_bands(pages, question):
+            for n, width, y, height in question_bands(pages, question, rationale_key):
                 subprocess.run(
                     [
                         "pdftoppm",

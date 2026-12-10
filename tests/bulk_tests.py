@@ -254,6 +254,77 @@ class BulkTests(unittest.TestCase):
             self.assertEqual(len(rows[2][1]["assets"]), 2)
             self.assertEqual(publish(db, "check"), {"New": 3})
 
+    @unittest.skipUnless(
+        shutil.which("pdftoppm") and shutil.which("pdftotext"), "Poppler required"
+    )
+    def test_explicit_rationale_key_and_crop(self):
+        from table_export import stated_answer, question_bands, LayoutError
+        from xml.etree import ElementTree
+
+        header = [
+            "Assessment Test Domain Skill Difficulty",
+            "SAT Math Algebra Linear functions Medium",
+            "Question",
+        ]
+
+        def page(name, solution, options=()):
+            return [
+                "Question ID: " + name,
+                *header,
+                "What value satisfies the model?",
+                *options,
+                "Rationale",
+                solution,
+            ]
+
+        pages = [
+            page("decimal", "The correct answer is 2.6. Substitute to check."),
+            page(
+                "choice",
+                "Choice B is correct. Use the intercept.",
+                ["A. one", "B. two", "C. three", "D. four"],
+            ),
+            page("ambiguous", "The correct answer is either 1 or 2."),
+            page("blank", "The correct answer is ."),
+            page("badkey", "The correct answer is 3.", ["Correct Answer:"]),
+        ]
+        path = self.root / "rationale.pdf"
+        synthetic_pdf(path, pages)
+        source(self.root, "rationale", "pdf", path)
+        run(self.root, "rationale")
+        with connection(self.root) as db:
+            rows = list(db.execute("SELECT data,status FROM candidates ORDER BY n"))
+            self.assertEqual(
+                [r["status"] for r in rows],
+                ["New", "New", "Needs Review", "Needs Review", "Needs Review"],
+            )
+            self.assertEqual(json.loads(rows[0]["data"])["acceptedResponses"], ["2.6"])
+            self.assertEqual(json.loads(rows[1]["data"])["correctOptionId"], "B")
+
+        # Simulate a different numeral in the layout reader and reject the crop.
+        source_page = ElementTree.fromstring(
+            '<page width="612" height="792">'
+            + "".join(
+                f'<line xMin="30" xMax="250" yMin="{i * 20}" yMax="{i * 20 + 10}"><word>{line}</word></line>'
+                for i, line in enumerate(
+                    [
+                        "Question ID: decimal",
+                        "Question",
+                        "Solve.",
+                        "Rationale",
+                        "The correct answer is 26.",
+                    ]
+                )
+            )
+            + "</page>"
+        )
+        q = json.loads(rows[0]["data"])
+        with self.assertRaisesRegex(LayoutError, "disagree"):
+            question_bands([source_page], q, "2.6")
+        self.assertEqual(question_bands([source_page], q, "26")[0], (1, 1224, 28, 80))
+        self.assertIsNone(stated_answer("The correct answer is 1.2 or 1.3.", "spr"))
+        self.assertIsNone(stated_answer("Choice A is incorrect.", "mcq"))
+
     def test_category_ids_and_aliases(self):
         from bank_schema import CATEGORIES, TAXONOMY, canonical, validate
 

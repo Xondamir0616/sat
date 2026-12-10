@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from table_export import LayoutError, unpack_header, source_images
+from table_export import LayoutError, unpack_header, source_images, stated_answer
 from bank_parser import parse, split_page, requires_layout_review
 from bulk_store import connection, stage
 
@@ -282,7 +282,26 @@ def run(root, job, lease=None):
                 images = []
                 if table and q["originalId"] and not warnings and not issues:
                     try:
-                        images = source_images(path, q, root)
+                        rationale_key = None
+                        if (
+                            q["section"] == "Math"
+                            and len(q["sourcePages"]) == 1
+                            and not q.get("correctOptionId")
+                            and not q.get("acceptedResponses")
+                            and not re.search(
+                                r"(?im)^\s*(?:Correct Answers?(?:\(s\))?|Accepted Responses|Answer)\s*:",
+                                raw,
+                            )
+                        ):
+                            rationale_key = stated_answer(
+                                q["explanation"]["en"], q["type"]
+                            )
+                        images = source_images(path, q, root, rationale_key)
+                        if rationale_key is not None:
+                            if q["type"] == "mcq":
+                                q["correctOptionId"] = rationale_key
+                            else:
+                                q["acceptedResponses"] = [rationale_key]
                     except LayoutError as exc:
                         warnings.append(str(exc))
                 if images:
