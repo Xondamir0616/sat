@@ -26,7 +26,7 @@ NAMES = {
     "correct answers": "key",
     "accepted responses": "key",
 }
-CHOICE = re.compile(r"^[ \t]*([A-D])[.)][ \t]+", re.M)
+CHOICE = re.compile(r"^[ \t]*([A-D])[.)](?:[ \t]+|(?=$))", re.M)
 
 
 def split_page(page):
@@ -38,6 +38,27 @@ def split_page(page):
         end = matches[i + 1].start() if i + 1 < len(matches) else len(page)
         blocks.append(((m[1] or "", m[2] or ""), page[m.end() : end]))
     return blocks
+
+
+def begins_choices(lines, start):
+    # A bare option letter can itself be a key. Require the whole label
+    # sequence and its following explicit answer in that ambiguous case.
+    labels = []
+    for line in lines[start:]:
+        value = line.strip()
+        if not value:
+            continue
+        if re.match(r"^Correct Answer\s*:", value, re.I):
+            return labels == list("ABCD")
+        if FIELD.match(value):
+            return False
+        if not labels and re.match(r"^(?:A[.)]|\(A\))(?:\s|$)", value):
+            return True
+        if value in list("ABCD"):
+            labels.append(value)
+        elif not labels:
+            return False
+    return False
 
 
 def parse(raw, original, pages):
@@ -64,11 +85,18 @@ def parse(raw, original, pages):
             fields[active] = value
         group.clear()
 
-    for line in raw.splitlines():
+    lines = raw.splitlines()
+    for index, line in enumerate(lines):
         m = FIELD.match(line)
         if m:
             finish()
             name = m[1].lower()
+            # A standalone "Answer" directly introducing the first option is
+            # a list heading. A literal "Answer: A" remains an independent key.
+            if name == "answer" and not m[2]:
+                if begins_choices(lines, index + 1):
+                    active = None
+                    continue
             active = NAMES.get(name, name)
             if m[2]:
                 group.append(m[2])
@@ -117,7 +145,7 @@ def parse(raw, original, pages):
         q.update(options=choices, correctOptionId=answer)
     else:
         q["acceptedResponses"] = [
-            v for v in re.split(r"\s*(?:,|;|\bor\b)\s*", answer) if v
+            v for v in re.split(r"\s*(?:,|;|\bor\b)\s*", answer.replace("−", "-")) if v
         ]
     if not original:
         issues.append("Verify question boundaries and key against the original")

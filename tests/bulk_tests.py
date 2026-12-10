@@ -185,6 +185,75 @@ class BulkTests(unittest.TestCase):
                 self.assertEqual(publish(db, "table"), {})
                 self.assertFalse(db.execute("SELECT 1 FROM collections").fetchone())
 
+    @unittest.skipUnless(
+        shutil.which("pdftoppm") and shutil.which("pdftotext"), "Poppler required"
+    )
+    def test_export_answer_lists_choice_headings_and_continuation(self):
+        head = [
+            "Assessment Test Domain Skill Difficulty",
+            "SAT Math Algebra Linear functions Medium",
+            "Question",
+        ]
+
+        def start(id):
+            return ["Question ID: " + id, *head]
+
+        pages = [
+            [
+                *start("frac"),
+                "Which slope fits the diagram?",
+                "Correct Answer: .1764, .1765, 3/17",
+                "Rationale",
+                "Read the graph.",
+            ],
+            [
+                *start("opts"),
+                "Which expression fits?",
+                "Answer",
+                "A.",
+                "one",
+                "B.",
+                "two",
+                "C.",
+                "three",
+                "D.",
+                "four",
+                "Correct Answer: C",
+                "Rationale",
+                "Substitute three.",
+            ],
+            [*start("multi"), "Use the graph on this page.", "A. first", "B. second"],
+            ["C. third", "D. fourth", "Correct Answer: A"],
+            ["Rationale", "The first choice satisfies the given condition."],
+            [
+                *start("bad"),
+                "What is the slope?",
+                "Answer: 13",
+                "Correct Answer: 9",
+                "Rationale",
+                "Check the equation.",
+            ],
+        ]
+        path = self.root / "several.pdf"
+        synthetic_pdf(path, pages)
+        source(self.root, "check", "pdf", path)
+        run(self.root, "check")
+        with connection(self.root) as db:
+            rows = [
+                (r["status"], json.loads(r["data"]))
+                for r in db.execute("SELECT * FROM candidates ORDER BY n")
+            ]
+            self.assertEqual(
+                [s for s, q in rows], ["New", "New", "New", "Needs Review"]
+            )
+            self.assertEqual(
+                rows[0][1]["acceptedResponses"], [".1764", ".1765", "3/17"]
+            )
+            self.assertEqual(rows[1][1]["correctOptionId"], "C")
+            self.assertEqual(rows[2][1]["sourcePages"], [3, 4, 5])
+            self.assertEqual(len(rows[2][1]["assets"]), 2)
+            self.assertEqual(publish(db, "check"), {"New": 3})
+
     def test_category_ids_and_aliases(self):
         from bank_schema import CATEGORIES, TAXONOMY, canonical, validate
 

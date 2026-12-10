@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from table_export import unpack_header, source_image
+from table_export import LayoutError, unpack_header, source_images
 from bank_parser import parse, split_page, requires_layout_review
 from bulk_store import connection, stage
 
@@ -211,6 +211,7 @@ def run(root, job, lease=None):
         db.execute("CREATE INDEX temp.fragment_id ON fragments(k)")
         current = None
         serial = 0
+        has_source_key = False
         for row in db.execute(
             "SELECT p.*,e.error FROM pages p LEFT JOIN page_errors e USING(job,n) WHERE p.job=? ORDER BY p.n",
             (job,),
@@ -218,10 +219,13 @@ def run(root, job, lease=None):
             for marker, raw in split_page(row["text"]):
                 warning = ""
                 if marker:
+                    has_source_key = False
                     current = (
                         "id:" + marker[0] if marker[0] else "number:" + str(serial)
                     )
                 elif not raw.strip() and row["text"].strip():
+                    continue
+                elif not raw.strip() and not row["visual"] and not row["error"]:
                     continue
                 elif not raw.strip():
                     current = current or "page:" + str(row["n"])
@@ -233,9 +237,11 @@ def run(root, job, lease=None):
                     warning = "Unrecognized page boundary"
                 elif re.search(
                     r"^\s*(?:correct answer|answer key|rationale|answer\s*:)", raw, re.I
-                ):
+                ) and not (has_source_key and re.match(r"^\s*Rationale\b", raw, re.I)):
                     current = "page:" + str(row["n"])
                     warning = "Answer page without a matching question ID"
+                if re.search(r"(?im)^\s*Correct Answer\s*:\s*\S", raw):
+                    has_source_key = True
                 serial += 1
                 db.execute(
                     "INSERT INTO fragments VALUES (?,?,?,?,?,?)",
@@ -273,29 +279,24 @@ def run(root, job, lease=None):
             )
             # Text extraction cannot establish that superscripts, paired passages or underlines survived.
             if requires_layout_review(q, defaults, visual):
-                image = None
-                if (
-                    table
-                    and len(q["sourcePages"]) == 1
-                    and q["originalId"]
-                    and not warnings
-                    and not issues
-                ):
-                    image = source_image(path, pages[0], q, root)
-                if image:
-                    digest = hashlib.sha256(image).hexdigest()
-                    db.execute(
-                        "INSERT OR IGNORE INTO images VALUES (?,?)", (digest, image)
-                    )
-                    q["assets"] = [
-                        {
-                            "image": digest,
-                            "alt": "Original question "
-                            + q["originalId"]
-                            + " from page "
-                            + str(pages[0]),
-                        }
-                    ]
+                images = []
+                if table and q["originalId"] and not warnings and not issues:
+                    try:
+                        images = source_images(path, q, root)
+                    except LayoutError as exc:
+                        warnings.append(str(exc))
+                if images:
+                    for page_number, image in images:
+                        digest = hashlib.sha256(image).hexdigest()
+                        db.execute(
+                            "INSERT OR IGNORE INTO images VALUES (?,?)", (digest, image)
+                        )
+                        q["assets"].append(
+                            {
+                                "image": digest,
+                                "alt": f"Original question {q['originalId']} from page {page_number}",
+                            }
+                        )
                     q["stem"] = "Use the original question shown below."
                     q["passage"] = ""
                     if q["type"] == "mcq":
@@ -308,7 +309,7 @@ def run(root, job, lease=None):
                             }
                             for letter in "ABCD"
                         ]
-                else:
+                elif not warnings:
                     warnings.append("Verify original notation, formatting and diagrams")
             if len(parts) > 1 and not q["originalId"]:
                 warnings.append("Verify continuation without an original ID")
