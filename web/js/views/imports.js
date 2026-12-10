@@ -496,6 +496,13 @@ export function view({ taxonomy, signal, libraryChanged }) {
           box(
             'questionRow spread',
             el('strong', {}, c.name + ' · ' + c.count),
+            c.enabled && c.count
+              ? el(
+                  'a',
+                  { href: '#/bank?mode=smart&source=' + encodeURIComponent(c.id) },
+                  'Practice this collection',
+                )
+              : null,
             btn(c.enabled ? 'Disable collection' : 'Enable collection', () =>
               action('toggle', c, { enabled: !c.enabled }),
             ),

@@ -28,8 +28,15 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
     el('option', { value: '' }, 'All sources'),
     el('option', { value: 'local' }, 'Built-in and individually added'),
   );
-  let sourceRows = bank;
+  const requestedSource = params.get('source');
+  let sourceChanged = false;
+  let manualCount = false;
+  count.oninput = () => {
+    manualCount = true;
+  };
+  let sourceRows = requestedSource ? [] : bank;
   source.onchange = async () => {
+    sourceChanged = true;
     const selected = source.value;
     sourceRows = selected && selected !== 'local' ? [] : bank;
     page = 0;
@@ -48,9 +55,19 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
   };
   request('collections')
     .then((rows) => {
-      if (!signal.aborted)
-        for (const c of rows.filter((c) => c.enabled))
-          source.append(el('option', { value: c.id }, c.name));
+      if (signal.aborted) return;
+      for (const c of rows.filter((c) => c.enabled))
+        source.append(el('option', { value: c.id }, c.name));
+      if (requestedSource && !sourceChanged) {
+        if (requestedSource !== 'local' && !rows.some((c) => c.enabled && c.id === requestedSource)) {
+          source.append(el('option', { value: requestedSource }, 'Unavailable collection'));
+          source.value = requestedSource;
+          toast('This collection is unavailable. Choose an enabled source.');
+          return;
+        }
+        source.value = requestedSource;
+        source.onchange();
+      }
     })
     .catch((e) => toast(e.message));
   const options = {
@@ -73,7 +90,7 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
   });
   const mode = select(
     ['practice', 'timed', 'smart'],
-    params.get('mode') === 'timed' ? 'timed' : 'practice',
+    ['smart', 'timed'].includes(params.get('mode')) ? params.get('mode') : 'practice',
   );
   mode.querySelector('[value=smart]').textContent = 'Smart Practice';
   const ratio = el('input', {
@@ -94,7 +111,7 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
     label('Math share (%)', ratio),
     label('Daily Smart Practice limit', cap),
   );
-  smart.hidden = true;
+  smart.hidden = mode.value !== 'smart';
   mode.onchange = () => (smart.hidden = mode.value !== 'smart');
   let page = 0,
     matchIds = new Set(),
@@ -152,6 +169,7 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
       pool.filter((q) => q.provenance.reviewStatus === 'draft').length +
       ' awaiting independent review';
     count.max = Math.max(1, pool.length);
+    if (!manualCount) count.value = Math.min(diag ? 8 : 5, Number(count.max));
     page = Math.min(page, Math.max(0, Math.ceil(pool.length / 40) - 1));
     list.replaceChildren(
       ...pool.slice(page * 40, (page + 1) * 40).map((q) =>
@@ -229,10 +247,15 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
       for (let i = 0; i < pool.length; i++)
         for (const bucket of Object.values(buckets)) if (bucket[i]) selected.push(bucket[i]);
     } else selected = [...pool].sort((a, b) => Number(seen.has(a.id)) - Number(seen.has(b.id)));
-    start(selected.slice(0, Number(count.value)), diag ? 'diagnostic' : mode.value, {
-      mathPercent: Number(ratio.value),
-      dailyCap: Number(cap.value),
-    });
+    start(
+      selected.slice(0, Number(count.value)),
+      diag ? 'diagnostic' : mode.value,
+      {
+        mathPercent: Number(ratio.value),
+        dailyCap: Number(cap.value),
+      },
+      source.value,
+    );
   }
   count.required = true;
   root.append(
@@ -242,7 +265,10 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
       label('Source', source),
       el(
         'details',
-        { class: 'filterPanel', open: [...params.keys()].some((k) => k in controls) },
+        {
+          class: 'filterPanel',
+          open: Boolean(requestedSource) || [...params.keys()].some((k) => k in controls),
+        },
         el('summary', {}, 'Filter questions'),
         filters,
       ),

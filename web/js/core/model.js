@@ -27,7 +27,7 @@ export const day = (time) => {
     String(d.getDate()).padStart(2, '0'),
   ].join('-');
 };
-function rational(input) {
+export function rational(input) {
   const s = String(input).trim();
   if (s.length > 24 || !/^-?(?:\d+\/\d+|\d+(?:\.\d*)?|\.\d+)$/.test(s)) return null;
   if (s.includes('/')) {

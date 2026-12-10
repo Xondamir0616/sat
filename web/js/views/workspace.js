@@ -1,3 +1,4 @@
+import { workedSolution } from './practice-feedback.js';
 import { images } from '../core/library.js';
 import { el, box, btn, label, select, title, diagram } from '../core/ui.js';
 import { day, stats, recommend, categories } from '../core/model.js';
@@ -128,11 +129,7 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
           el('h3', {}, q.stem),
           ...images(q),
           q.passage ? el('p', {}, q.passage) : null,
-          el(
-            'p',
-            {},
-            q.explanation[settings.language] || q.explanation.en || 'The source has no explanation.',
-          ),
+          workedSolution(q, settings.language),
           el(
             'details',
             {},

@@ -80,7 +80,7 @@ async function save(fn, refresh = true) {
   state = await store(fn);
   if (refresh) await render();
 }
-async function start(qs, mode, smartPrefs) {
+async function start(qs, mode, smartPrefs, practiceSource) {
   if (!qs.length) {
     toast('No matching questions.');
     return;
@@ -98,6 +98,7 @@ async function start(qs, mode, smartPrefs) {
       throw Error('Session changed in another tab. Refresh and try again.');
     if (mode === 'smart') s.settings.smart = smartPrefs;
     s.session = makeSession(qs, mode, crypto.randomUUID(), Date.now());
+    if (practiceSource) s.session.practiceSource = practiceSource;
     if (mode === 'timed') s.session.deadline = Date.now() + qs.length * 90000;
   }, false);
   go('session');

@@ -386,12 +386,14 @@ def handle(h):
                         result = []
                         for id_, v in keys:
                             row = db.execute(
-                                "SELECT data FROM revisions WHERE id=? AND v=?",
+                                """SELECT r.data, j.kind FROM revisions r
+                                   LEFT JOIN jobs j ON j.id=json_extract(r.data,'$.collection')
+                                   WHERE r.id=? AND r.v=?""",
                                 (id_, v),
                             ).fetchone()
                             if not row:
                                 raise ValueError("Question version unavailable")
-                            result.append(json.loads(row[0]))
+                            result.append(dict(json.loads(row["data"]), sourceKind=row["kind"]))
                     elif op == "confirm":
                         result = publish(db, job)
                     elif op == "cancel":

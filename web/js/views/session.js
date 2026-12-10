@@ -1,10 +1,12 @@
+import { hintsFor } from '../core/coaching.js';
+import { workedSolution, reviewStep } from './practice-feedback.js';
 import { images } from '../core/library.js';
 import { el, box, btn, label, select, title } from '../core/ui.js';
 import { tutor } from '../core/tutor.js';
 import { mathTools } from '../core/math-tools.js';
 import { key, record } from '../core/model.js';
 import { configureSound, sound } from '../core/sound.js';
-export function view({ state, bank, save, go, start, render, signal }) {
+export function view({ state, bank, lessons, save, go, start, render, signal }) {
   const s = state.session;
   if (!s)
     return box(
@@ -41,9 +43,21 @@ export function view({ state, bank, save, go, start, render, signal }) {
       box(
         'bar',
         btn('Open Error Lab', () => go('errors'), true),
-        btn('Choose another set', () => go('bank')),
+        btn('Choose another set', () => {
+          const params = new URLSearchParams();
+          if (s.practiceSource) params.set('source', s.practiceSource);
+          if (s.mode === 'smart' || s.mode === 'timed') params.set('mode', s.mode);
+          go(params.size ? 'bank?' + params : 'bank');
+        }),
       ),
     );
+    const retry = relevant.find((a) => !a.isCorrect) || relevant.find((a) => a.hintsUsed);
+    if (retry) {
+      const { skill, difficulty } = retry.question;
+      const params = new URLSearchParams({ mode: 'smart', skill, difficulty });
+      if (s.practiceSource) params.set('source', s.practiceSource);
+      root.append(el('a', { href: '#/bank?' + params }, 'Practice ' + skill + ' · ' + difficulty));
+    }
     for (const a of relevant)
       root.append(
         box(
@@ -61,10 +75,10 @@ export function view({ state, bank, save, go, start, render, signal }) {
           el(
             'p',
             {},
-            a.question.explanation[lang] ||
-              a.question.explanation.en ||
-              'The source has no explanation.',
+            'Answer: ' + (a.question.correctOptionId || a.question.acceptedResponses.join(', ')),
           ),
+          reviewStep(a.question, a, state, save, lessons),
+          workedSolution(a.question, lang),
           tutor(a.question, lang, signal),
         ),
       );
@@ -188,17 +202,26 @@ export function view({ state, bank, save, go, start, render, signal }) {
     panel.append(label('Numeric response (integer, decimal or fraction)', input));
   }
   if (!feedback) {
-    if (immediate && q.hints.length) {
-      const used = s.hints[i] || 0;
-      if (used) panel.append(el('p', {}, q.hints.slice(0, used).join(' ')));
-      if (used < q.hints.length)
-        panel.append(
-          btn('Show hint', () =>
-            edit((l) => {
-              l.hints[i] = used + 1;
-            }),
-          ),
-        );
+    const hints = hintsFor(q, lessons);
+    if (immediate && hints.length) {
+      let used = s.hints[i] || 0;
+      const hint = el('p', { 'aria-live': 'polite', hidden: !used }, hints.slice(0, used).join(' '));
+      const more = btn('Show hint', async () => {
+        more.disabled = true;
+        try {
+          await edit((l) => {
+            used = Math.min(hints.length, (l.hints[i] || 0) + 1);
+            l.hints[i] = used;
+          }, false);
+          hint.textContent = hints.slice(0, used).join(' ');
+          hint.hidden = false;
+          more.hidden = used >= hints.length;
+        } finally {
+          more.disabled = false;
+        }
+      });
+      more.hidden = used >= hints.length;
+      panel.append(hint, more);
     }
     const confidence = select(['Unset', '1', '2', '3'], String(s.confidence[i] || 'Unset'), (v) =>
       edit((l) => {
@@ -275,7 +298,8 @@ export function view({ state, bank, save, go, start, render, signal }) {
         'card result',
         el('h3', {}, !a.response ? 'Skipped' : a.isCorrect ? 'Correct' : 'Review this answer'),
         el('strong', {}, 'Answer: ' + (q.correctOptionId || q.acceptedResponses.join(', '))),
-        el('p', {}, q.explanation[lang] || q.explanation.en || 'The source has no explanation.'),
+        reviewStep(q, a, state, save, lessons),
+        workedSolution(q, lang),
         tutor(q, lang, signal),
         q.distractorExplanations && Object.keys(q.distractorExplanations).length
           ? el(
