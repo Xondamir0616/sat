@@ -135,6 +135,13 @@ def exercise(browser, url, tmp):
           return c.width<1600 && c.height<1000 && rgba.some((v,i)=>i%4!==3 && v<180);
         }""")
         assert loaded, "Expected a nonempty cropped diagram"
+    page.goto(url + "#/imports")
+    expect(page.get_by_role("button", name="Preview questions")).to_have_count(1)
+    page.get_by_role("button", name="Reprocess saved PDF").click()
+    expect(page.get_by_role("button", name="Preview questions")).to_have_count(2)
+    expect(page.get_by_text("graph.pdf · 1", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Preview questions").first.click()
+    expect(page.get_by_text("#1 · Needs Review", exact=False)).to_be_visible()
     assert not errors, errors
     ctx.close()
 

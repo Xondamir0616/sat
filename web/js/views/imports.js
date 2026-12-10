@@ -308,6 +308,11 @@ export function view({ taxonomy, signal, libraryChanged }) {
   async function action(op, job, body = {}) {
     try {
       const result = await request(op, { job: job.id }, body);
+      if (op === 'reparse') {
+        selected = null;
+        detail.replaceChildren();
+        report.textContent = 'Processing the saved PDF again. The new preview appears first.';
+      }
       if (op === 'confirm')
         report.textContent =
           Object.entries(result)
@@ -379,6 +384,7 @@ export function view({ taxonomy, signal, libraryChanged }) {
                 .join(' · '),
             ),
             el('p', { class: 'sourceText' }, q.stem || 'Unrecognized question'),
+            ...images(q),
             item.reason ? el('p', {}, item.reason) : null,
             editor,
           ),
@@ -421,15 +427,23 @@ export function view({ taxonomy, signal, libraryChanged }) {
               {},
               size(j.size) +
                 ' · ' +
-                j.state +
+                (j.state === 'published' && !sets.some((c) => c.id === j.id && c.count)
+                  ? 'Review needed'
+                  : j.state) +
                 ' · ' +
                 j.processed +
                 (j.total ? ' / ' + j.total : '') +
                 (j.kind === 'pdf' ? ' pages' : ' items') +
                 ' · ' +
                 j.found +
-                ' recognized' +
-                (j.expected ? ' / ' + j.expected + ' expected' : ''),
+                ' candidates' +
+                (j.expected ? ' / ' + j.expected + ' expected' : '') +
+                (j.state === 'running' && j.kind === 'pdf' && j.processed === j.total
+                  ? ' · ' + j.prepared + ' prepared for preview'
+                  : '') +
+                ' · ' +
+                (sets.find((c) => c.id === j.id)?.count || 0) +
+                ' in practice',
             ),
             ['running', 'queued'].includes(j.state)
               ? el('progress', j.total ? { max: j.total, value: j.processed } : {}, j.processed)
@@ -447,6 +461,9 @@ export function view({ taxonomy, signal, libraryChanged }) {
                 : null,
               ['running', 'queued'].includes(j.state)
                 ? btn('Pause import', () => action('cancel', j))
+                : null,
+              j.kind === 'pdf' && ['preview', 'published', 'failed'].includes(j.state)
+                ? btn('Reprocess saved PDF', () => action('reparse', j))
                 : null,
               ['paused', 'failed'].includes(j.state)
                 ? btn('Resume import', () => action('resume', j))

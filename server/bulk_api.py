@@ -228,7 +228,9 @@ def handle(h):
                     result = [
                         dict(j)
                         for j in db.execute(
-                            "SELECT id,name,kind,size,state,expected,total,processed,found,error FROM jobs ORDER BY rowid DESC"
+                            """SELECT id,name,kind,size,state,expected,total,processed,found,error,
+                            (SELECT count(*) FROM candidates WHERE job=jobs.id) prepared
+                            FROM jobs ORDER BY rowid DESC"""
                         )
                     ]
                 elif op == "candidates":
@@ -393,6 +395,18 @@ def handle(h):
                             (job,),
                         )
                         result = {}
+                    elif op == "reparse":
+                        new_id = uuid.uuid4().hex
+                        if not db.execute(
+                            """INSERT INTO jobs(id,name,kind,doc,size,state,expected,defaults)
+                            SELECT ?,name,kind,doc,size,'queued',expected,defaults FROM jobs
+                            WHERE id=? AND kind='pdf' AND state IN ('published','preview','failed')""",
+                            (new_id, job),
+                        ).rowcount:
+                            raise ValueError("Choose a completed PDF source.")
+                        db.commit()
+                        launch(root, new_id)
+                        result = {"id": new_id}
                     elif op == "resume":
                         if not db.execute(
                             "UPDATE jobs SET state='queued',error='' WHERE id=? AND state IN ('failed','paused')",

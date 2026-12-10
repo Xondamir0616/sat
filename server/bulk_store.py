@@ -130,10 +130,8 @@ def publish(db, job):
     j = db.execute("SELECT * FROM jobs WHERE id=?", (job,)).fetchone()
     if not j or j["state"] not in ("preview", "published"):
         raise ValueError("Wait for the preview.")
-    db.execute(
-        "INSERT OR IGNORE INTO collections(id,name) VALUES (?,?)", (job, j["name"])
-    )
     counts = {}
+    collection_ready = False
     for row in db.execute(
         "SELECT n,data,status FROM candidates WHERE job=? AND status IN ('New','Updated','Duplicate','Verified change') ORDER BY n",
         (job,),
@@ -147,6 +145,12 @@ def publish(db, job):
             status = "Updated"
         counts[status] = counts.get(status, 0) + 1
         if status != "Conflicting key":
+            if not collection_ready:
+                collection_ready = True
+                db.execute(
+                    "INSERT OR IGNORE INTO collections(id,name) VALUES (?,?)",
+                    (job, j["name"]),
+                )
             if status != "Duplicate":
                 _, body, answer, sig = identities(q)
                 q.update(id=id_, version=version, collection=job)
@@ -192,7 +196,10 @@ def publish(db, job):
                 row["n"],
             ),
         )
-    db.execute("UPDATE jobs SET state='published' WHERE id=?", (job,))
+    if db.execute(
+        "SELECT 1 FROM members WHERE collection=? LIMIT 1", (job,)
+    ).fetchone():
+        db.execute("UPDATE jobs SET state='published' WHERE id=?", (job,))
     return counts
 
 
