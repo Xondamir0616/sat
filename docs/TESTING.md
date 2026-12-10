@@ -31,3 +31,5 @@ Linux measurements on synthetic fixtures, 10 December 2026. Elapsed time include
 | 1.34 MiB PDF | 3,000 pages | 3,000 | 0 | 3.95 s | 63.5 MiB |
 
 The first PDF contains an unused 250 MiB padding stream to exercise file transport and storage. The actual page content is simple text. The benchmark paused the worker after a committed checkpoint, resumed it and checked the final counts. It also exercised a deep catalog page and an indexed term query scoped to one collection. Differences in fonts, diagrams, scanned pages and layout can substantially change extraction quality, time and memory. The user's 92 MB PDF was unavailable for this run. Native Windows behavior and recognition of that real export remain unverified.
+
+The later layout regression suite covers equivalent numeric response lists, standalone choice labels, choice headings, prompt continuations, rationale-only pages and contradictory keys. The regression files are synthetic. To inspect a particular local export, reprocess the saved source, open its newest preview and expand **Why questions need review** for counts grouped by the checks that prevented publication.

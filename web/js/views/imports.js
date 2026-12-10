@@ -334,7 +334,12 @@ export function view({ taxonomy, signal, libraryChanged }) {
     const id = ++ticket;
     selected = j;
     try {
-      const { counts, items } = await request('candidates', { job: j.id, offset, status, limit: 10 });
+      const { counts, items, reviewReasons } = await request('candidates', {
+        job: j.id,
+        offset,
+        status,
+        limit: 10,
+      });
       if (signal.aborted || id !== ticket) return;
       const total = status ? counts[status] || 0 : Object.values(counts).reduce((a, b) => a + b, 0);
       detail.replaceChildren(
@@ -346,6 +351,14 @@ export function view({ taxonomy, signal, libraryChanged }) {
             .map(([k, v]) => k + ' ' + v)
             .join(' · '),
         ),
+        reviewReasons.length
+          ? el(
+              'details',
+              {},
+              el('summary', {}, 'Why questions need review'),
+              el('ul', {}, ...reviewReasons.map((r) => el('li', {}, r.count + ' · ' + r.reason))),
+            )
+          : null,
         label(
           'Review status',
           select(['All', ...Object.keys(counts)], status || 'All', (v) => {

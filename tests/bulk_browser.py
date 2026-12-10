@@ -142,6 +142,8 @@ def exercise(browser, url, tmp):
     expect(page.get_by_text("graph.pdf · 1", exact=True)).to_be_visible()
     page.get_by_role("button", name="Preview questions").first.click()
     expect(page.get_by_text("#1 · Needs Review", exact=False)).to_be_visible()
+    page.get_by_text("Why questions need review",exact=True).click()
+    expect(page.get_by_role("listitem").filter(has_text="1 · Verify original notation")).to_be_visible()
     assert not errors, errors
     ctx.close()
 

@@ -246,6 +246,15 @@ def handle(h):
                                 (job,),
                             )
                         ),
+                        "reviewReasons": [
+                            dict(r)
+                            for r in db.execute(
+                                """SELECT coalesce(nullif(reason,''),status) reason,count(*) count
+                                FROM candidates WHERE job=? AND status IN ('Needs Review','Unsupported','Conflicting key')
+                                GROUP BY 1 ORDER BY count DESC,reason""",
+                                (job,),
+                            )
+                        ],
                         "items": [
                             dict(r, data=json.loads(r["data"]))
                             for r in db.execute(
