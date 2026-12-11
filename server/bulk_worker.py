@@ -10,7 +10,13 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from table_export import LayoutError, unpack_header, source_images, stated_answer
+from table_export import (
+    LayoutError,
+    unpack_header,
+    source_images,
+    stated_answer,
+    reading_answer_continuations,
+)
 from bank_parser import parse, split_page, requires_layout_review
 from bulk_store import connection, stage
 
@@ -212,6 +218,7 @@ def run(root, job, lease=None):
         current = None
         serial = 0
         has_source_key = False
+        reading_continuations = reading_answer_continuations(db, job)
         for row in db.execute(
             "SELECT p.*,e.error FROM pages p LEFT JOIN page_errors e USING(job,n) WHERE p.job=? ORDER BY p.n",
             (job,),
@@ -235,9 +242,15 @@ def run(root, job, lease=None):
                 elif not current or current.startswith("page:"):
                     current = "page:" + str(row["n"])
                     warning = "Unrecognized page boundary"
-                elif re.search(
-                    r"^\s*(?:correct answer|answer key|rationale|answer\s*:)", raw, re.I
-                ) and not (has_source_key and re.match(r"^\s*Rationale\b", raw, re.I)):
+                elif (
+                    re.search(
+                        r"^\s*(?:correct answer|answer key|rationale|answer\s*:)",
+                        raw,
+                        re.I,
+                    )
+                    and row["n"] not in reading_continuations
+                    and not (has_source_key and re.match(r"^\s*Rationale\b", raw, re.I))
+                ):
                     current = "page:" + str(row["n"])
                     warning = "Answer page without a matching question ID"
                 if re.search(r"(?im)^\s*Correct Answer\s*:\s*\S", raw):
@@ -276,9 +289,11 @@ def run(root, job, lease=None):
                 raw,
                 k[3:] if k.startswith("id:") else "",
                 sorted(set(pages)),
+                reading_table=table and "Section: Reading and Writing\n" in raw,
             )
             # Text extraction cannot establish that superscripts, paired passages or underlines survived.
-            if requires_layout_review(q, defaults, visual):
+            reading_table = table and q["section"] == "Reading and Writing"
+            if reading_table or requires_layout_review(q, defaults, visual):
                 images = []
                 if table and q["originalId"] and not warnings and not issues:
                     try:
@@ -296,7 +311,7 @@ def run(root, job, lease=None):
                             rationale_key = stated_answer(
                                 q["explanation"]["en"], q["type"]
                             )
-                        images = source_images(path, q, root, rationale_key)
+                        images, reading = source_images(path, q, root, rationale_key)
                         if rationale_key is not None:
                             if q["type"] == "mcq":
                                 q["correctOptionId"] = rationale_key
@@ -328,6 +343,7 @@ def run(root, job, lease=None):
                             }
                             for letter in "ABCD"
                         ]
+                    q.update(reading)
                 elif not warnings:
                     warnings.append("Verify original notation, formatting and diagrams")
             if len(parts) > 1 and not q["originalId"]:

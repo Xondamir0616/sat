@@ -325,6 +325,81 @@ class BulkTests(unittest.TestCase):
         self.assertIsNone(stated_answer("The correct answer is 1.2 or 1.3.", "spr"))
         self.assertIsNone(stated_answer("Choice A is incorrect.", "mcq"))
 
+    @unittest.skipUnless(
+        shutil.which("pdftoppm") and shutil.which("pdftotext"), "Poppler required"
+    )
+    def test_reading_panels_and_distinctive_answer_continuations(self):
+        from table_export import reading_choices, LayoutError
+
+        header = [
+            "Assessment Test Domain Skill Difficulty",
+            "SAT Reading and Writing Craft and Structure Cross-Text Connections Medium",
+            "Question",
+        ]
+
+        def panel(id, passage):
+            return [
+                "Question ID: " + id,
+                *header,
+                "Text 1",
+                passage,
+                "Text 2",
+                "C. terra is another species.",
+                "Which claim do both authors support?",
+                "Answer",
+                "A. Shorter.",
+                "B. Taller.",
+                "C. Wider.",
+                "D. Narrower.",
+            ]
+
+        def solution(letter, note):
+            return [
+                "Correct Answer: " + letter,
+                "Rationale",
+                f"Choice {letter} is the best answer. " + note,
+            ]
+
+        pages = [
+            panel("botany", "Perennial orchids require shelter."),
+            solution("B", "Perennial orchids grow taller."),
+            panel("annual", "Wind bends bamboo.")
+            + solution("A", "The authors agree on height."),
+            panel("island", "Perennial orchids also grow here."),
+            solution("A", "An unrelated volcano erupts."),
+        ]
+        # The two botanical prompts now share their terms. Use a distinct pair only for the first.
+        pages[0][5] += " Strobiles protect seedlings."
+        pages[1][-1] += " Strobiles shelter seedlings."
+        pdf = self.root / "reading.pdf"
+        synthetic_pdf(pdf, pages)
+        source(self.root, "reading", "pdf", pdf)
+        run(self.root, "reading")
+        with connection(self.root) as db:
+            rows = list(db.execute("select data,status from candidates order by n"))
+            self.assertEqual(
+                [r["status"] for r in rows],
+                ["New", "New", "Needs Review", "Needs Review"],
+            )
+            q = json.loads(rows[0]["data"])
+            self.assertEqual(q["sourcePages"], [1, 2])
+            self.assertIn("Text 2", q["passage"])
+            self.assertEqual(q["stem"], "Which claim do both authors support?")
+            self.assertEqual(q["options"][-1], {"id": "D", "text": "Narrower."})
+            self.assertTrue(q["assets"])
+        raw = "\n".join(pages[0] + pages[1])
+        self.assertEqual(reading_choices(raw, "other", "B"), {})
+        self.assertEqual(
+            reading_choices(raw.replace("D. Narrower.", "B. Narrower."), "botany", "B"),
+            {},
+        )
+        with self.assertRaises(LayoutError):
+            reading_choices(
+                raw.replace("Choice B is the best", "Choice C is the best"),
+                "botany",
+                "B",
+            )
+
     def test_category_ids_and_aliases(self):
         from bank_schema import CATEGORIES, TAXONOMY, canonical, validate
 

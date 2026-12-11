@@ -61,7 +61,7 @@ def begins_choices(lines, start):
     return False
 
 
-def parse(raw, original, pages):
+def parse(raw, original, pages, reading_table=False):
     fields = {}
     blocks = []
     group = []
@@ -88,6 +88,16 @@ def parse(raw, original, pages):
     lines = raw.splitlines()
     for index, line in enumerate(lines):
         m = FIELD.match(line)
+        if (
+            reading_table
+            and active == "explanation"
+            and m
+            and m[1] == "explanation"
+            and m[2]
+        ):
+            # A wrapped sentence can begin "explanation: ... " inside the official rationale.
+            group.append(line)
+            continue
         if m:
             finish()
             name = m[1].lower()
