@@ -13,6 +13,22 @@ export function hintsFor(q, lessons) {
     : [];
 }
 
+export function readingRationale(q, letter) {
+  if (q.section !== 'Reading and Writing' || !/^[A-D]$/.test(letter)) return '';
+  const text = (q.explanation?.en || '').replace(/\s+/g, ' ').trim();
+  const headings = [
+    ...text.matchAll(
+      /(?:^|(?<=[.!?])\s+)Choices? ([A-D](?:(?:,? and |, )[A-D])*) (?:is|are) (the best answer|correct|incorrect|not the best answer)\b/g,
+    ),
+  ];
+  for (const [index, m] of headings.entries()) {
+    const correct = m[2] === 'correct' || m[2] === 'the best answer';
+    if (correct !== (letter === q.correctOptionId) || !m[1].match(/[A-D]/g).includes(letter)) continue;
+    return text.slice(m.index, headings[index + 1]?.index).trim();
+  }
+  return '';
+}
+
 // Imported explanations often name a distractor but provide no separate note for it.
 function choiceFeedback(q, response, ru) {
   const rationale = (q.explanation?.en || '').replace(/\s+/g, ' ');
@@ -77,7 +93,9 @@ export function responseFeedback(q, response, lang = 'en') {
   if (q.type === 'mcq') {
     return (
       q.distractorExplanations?.[response] ||
-      choiceFeedback(q, response, ru) ||
+      (q.section === 'Reading and Writing'
+        ? readingRationale(q, response)
+        : choiceFeedback(q, response, ru)) ||
       (ru
         ? 'Сравни выбранный вариант с ключом. Какое условие они выполняют по-разному?'
         : 'Compare your choice with the keyed choice. Which condition distinguishes them?')

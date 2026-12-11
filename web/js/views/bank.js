@@ -17,6 +17,7 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
   const filters = box('bar filters'),
     list = box('stack'),
     summary = el('p'),
+    readingCheck = el('a', { hidden: true }, 'Check my Reading and Writing domains'),
     count = el('input', { type: 'number', min: 1, value: diag ? 8 : 5 });
   const controls = {};
   const seen = new Set(state.attempts.map((a) => a.questionId));
@@ -139,6 +140,15 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
   }
   function refresh() {
     const status = controls.status.value;
+    const readingSource =
+      source.value &&
+      source.value !== 'local' &&
+      sourceRows.some((q) => q.section === 'Reading and Writing' && q.sources?.includes(source.value));
+    readingCheck.hidden = diag || !readingSource;
+    if (!readingCheck.hidden) {
+      const params = new URLSearchParams({ source: source.value, section: 'Reading and Writing' });
+      readingCheck.href = '#/diagnostic?' + params;
+    }
     pool = sourceRows.filter((q) => {
       return (
         (!diag || !seen.has(q.id)) &&
@@ -279,6 +289,7 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
         btn(diag ? 'Begin diagnostic' : 'Start set', launch, true),
       ),
       smart,
+      readingCheck,
       summary,
     ),
     list,

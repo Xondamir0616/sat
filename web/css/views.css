@@ -664,3 +664,11 @@ body[data-exam] main {
 .choice { white-space: pre-line; }
 .questionRow, .importFields, .settingsGrid pre { overflow-wrap: anywhere; }
 .settingsGrid pre, .importPanel pre { white-space: pre-wrap; }
+
+.readingOriginal {max-width:min(72rem, 96vw);max-height:92dvh;overflow:auto}
+.readingOriginal::backdrop {background:rgb(0 0 0 / 65%)}
+.readingOriginal button {position:sticky;top:0}
+.readingSession details {margin-block:.75rem}
+@media (min-width: 801px) {
+  .split.readingSession {grid-template-columns:minmax(0, 3fr) minmax(16rem, 2fr)}
+}

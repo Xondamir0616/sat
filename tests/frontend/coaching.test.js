@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { hintsFor, responseFeedback } from '../../web/js/core/coaching.js';
+import { hintsFor, readingRationale, responseFeedback } from '../../web/js/core/coaching.js';
 
 test('every SAT skill has a method for imported questions without hints', () => {
   const data = (name) =>
@@ -45,4 +45,26 @@ test('choice-specific coaching reads the selected explanation, including grouped
   assert.match(responseFeedback(q, 'C'), /slope/);
   assert.match(responseFeedback(q, 'D', 'ru'), /наклон/);
   assert.equal(responseFeedback(q, 'B'), '');
+});
+
+test('reading feedback quotes only the source note for the selected option', () => {
+  const q = {
+    type: 'mcq',
+    section: 'Reading and Writing',
+    correctOptionId: 'C',
+    explanation: {
+      en: 'Choice C is the best answer because both texts discuss timing. Choice A is incorrect because only Text 1 mentions winter. Choices B and D are incorrect. Both rely on a claim absent from Text 2.',
+    },
+  };
+  assert.equal(responseFeedback(q, 'A'), 'Choice A is incorrect because only Text 1 mentions winter.');
+  assert.equal(
+    responseFeedback(q, 'D'),
+    'Choices B and D are incorrect. Both rely on a claim absent from Text 2.',
+  );
+  assert.equal(
+    readingRationale(q, 'C'),
+    'Choice C is the best answer because both texts discuss timing.',
+  );
+  assert.equal(readingRationale({ ...q, correctOptionId: 'D' }, 'C'), '');
+  assert.equal(readingRationale({ ...q, section: 'Math' }, 'C'), '');
 });

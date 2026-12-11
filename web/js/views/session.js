@@ -51,6 +51,29 @@ export function view({ state, bank, lessons, save, go, start, render, signal }) 
         }),
       ),
     );
+    if (s.mode === 'diagnostic') {
+      const domains = new Map();
+      for (const a of relevant) {
+        const { domain } = a.question;
+        const counts = domains.get(domain) || { correct: 0, total: 0 };
+        counts.total++;
+        if (a.isCorrect) counts.correct++;
+        domains.set(domain, counts);
+      }
+      const breakdown = box('card stack', el('h2', {}, 'Results by domain'));
+      for (const [domain, counts] of domains) {
+        const params = new URLSearchParams({ mode: 'smart', domain });
+        if (s.practiceSource) params.set('source', s.practiceSource);
+        breakdown.append(
+          box(
+            'spread',
+            el('span', {}, domain + ' · ' + counts.correct + ' / ' + counts.total),
+            el('a', { href: '#/bank?' + params }, 'Practice ' + domain),
+          ),
+        );
+      }
+      root.append(breakdown);
+    }
     const retry = relevant.find((a) => !a.isCorrect) || relevant.find((a) => a.hintsUsed);
     if (retry) {
       const { skill, difficulty } = retry.question;
@@ -137,14 +160,45 @@ export function view({ state, bank, lessons, save, go, start, render, signal }) 
       ),
     ),
   );
+  const originalReading =
+    q.section === 'Reading and Writing' && q.collection && q.sourcePages?.length && q.assets?.length;
   const details = box(
     'card',
     el('span', { class: 'eyebrow' }, q.section),
     el('h2', {}, q.skill),
     el('p', {}, q.domain + ' · ' + q.difficulty + ' · ' + q.provenance.reviewStatus),
-    q.passage ? el('p', { class: 'reading' }, q.passage) : null,
+    originalReading ? images(q) : null,
+    originalReading && q.passage
+      ? el(
+          'details',
+          {},
+          el('summary', {}, 'Read passage as text'),
+          el('p', { class: 'reading' }, q.passage),
+        )
+      : q.passage
+        ? el('p', { class: 'reading' }, q.passage)
+        : null,
   );
-  const panel = box('card stack', el('h3', {}, q.stem), ...images(q));
+  const panel = box(
+    'card stack',
+    el(
+      'h3',
+      {},
+      originalReading && q.stem === 'Use the original question shown below.'
+        ? 'Choose the best answer.'
+        : q.stem,
+    ),
+    ...(originalReading ? [] : images(q)),
+  );
+  if (originalReading) {
+    const dialog = el('dialog', { class: 'readingOriginal', 'aria-label': 'Original reading question' });
+    const close = btn('Close', () => dialog.close());
+    const enlarge = btn('Enlarge original question', () => {
+      dialog.replaceChildren(close, ...images(q));
+      dialog.showModal();
+    });
+    details.append(enlarge, dialog);
+  }
   let response = s.answers[i] || '';
   const setResponse = async (v) => {
     const draft = JSON.stringify({ sessionId: s.id, index: i, value: v, at: Date.now() });
@@ -334,6 +388,6 @@ export function view({ state, bank, lessons, save, go, start, render, signal }) 
       }),
     ),
   );
-  root.append(box('split', details, panel));
+  root.append(box(originalReading ? 'split readingSession' : 'split', details, panel));
   return root;
 }

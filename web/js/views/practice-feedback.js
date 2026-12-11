@@ -1,6 +1,6 @@
 import { request } from '../core/library.js';
 import { categories, key } from '../core/model.js';
-import { responseFeedback } from '../core/coaching.js';
+import { readingRationale, responseFeedback } from '../core/coaching.js';
 import { el, box, label, select } from '../core/ui.js';
 
 export function workedSolution(q, lang) {
@@ -8,8 +8,10 @@ export function workedSolution(q, lang) {
   const pdf = 'sourceKind' in q ? q.sourceKind === 'pdf' : !/\.json$/i.test(q.provenance?.author || '');
   if (!pdf || !q.collection || !q.sourcePages?.length)
     return el('p', {}, explanation || 'The source has no explanation.');
+  const sourceNote = readingRationale(q, q.correctOptionId);
   return box(
     'stack',
+    sourceNote ? el('p', { class: 'reading' }, sourceNote) : null,
     originalSolution(q),
     explanation
       ? el('details', {}, el('summary', {}, 'Read extracted solution text'), el('p', {}, explanation))

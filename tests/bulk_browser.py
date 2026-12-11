@@ -178,6 +178,48 @@ def exercise(browser, url, tmp):
     ctx.close()
 
 
+def exercise_reading(browser, url, tmp):
+    if not (shutil.which("pdftoppm") and shutil.which("pdftotext")):
+        return
+    with browser.new_context(viewport={"width": 390, "height": 844}) as ctx:
+        page = ctx.new_page()
+        pdf = tmp / "reading.pdf"
+        synthetic_pdf(pdf, [[
+            "Question ID: paired-texts",
+            "Assessment Test Domain Skill Difficulty",
+            "SAT Reading and Writing Craft and Structure Cross-Text Connections Medium",
+            "Question", "Text 1", "The buds opened in April.", "Text 2", "This year's buds opened in March.",
+            "Which change do the texts describe?", "Answer",
+            "A. Timing", "B. Color", "C. Location", "D. Size",
+            "Correct Answer: A", "Rationale",
+            "Choice A is the best answer because the dates differ.",
+            "Choice B is incorrect because neither writer mentions color.",
+        ]])
+        page.goto(url + "#/imports")
+        page.locator("input[type=file]").set_input_files(pdf)
+        page.get_by_role("button",name="Preview questions").click()
+        page.get_by_role("button",name="Confirm eligible questions").click()
+        page.get_by_role("link",name="Practice this collection").click()
+        page.get_by_role("link",name="Check my Reading and Writing domains").click()
+        page.get_by_role("button",name="Begin diagnostic").click()
+        expect(page.get_by_role("heading", name="Which change do the texts describe?")).to_be_visible()
+        page.get_by_text("Read passage as text").click()
+        expect(page.locator(".readingSession .reading")).to_contain_text("Text 2")
+        page.get_by_role("button",name="Enlarge original question").click()
+        dialog = page.get_by_role("dialog")
+        expect(dialog.get_by_role("img")).to_be_visible()
+        dialog.get_by_role("button",name="Close").click()
+        expect(page.get_by_text("View original worked solution")).to_have_count(0)
+        page.get_by_role("radio",name="B Color").check()
+        page.get_by_role("button",name="Finish set").click()
+        expect(page.get_by_text("Craft and Structure · 0 / 1")).to_be_visible()
+        expect(page.get_by_text("Choice B is incorrect because neither writer mentions color.", exact=True)).to_be_visible()
+        expect(page.get_by_text("Choice A is the best answer because the dates differ.", exact=True)).to_be_visible()
+        page.get_by_role("link",name="Practice Craft and Structure", exact=True).click()
+        expect(page.locator(".filterPanel").get_by_label("Domain")).to_have_value("Craft and Structure")
+        expect(page.get_by_label("Source",exact=True).locator("option:checked")).to_have_text("reading.pdf")
+
+
 if __name__ == "__main__":
     with (
         tempfile.TemporaryDirectory() as folder,
@@ -191,6 +233,7 @@ if __name__ == "__main__":
                 exercise(
                     browser, f"http://127.0.0.1:{server.server_port}/", Path(folder)
                 )
+                exercise_reading(browser, f"http://127.0.0.1:{server.server_port}/", Path(folder))
         finally:
             server.shutdown()
     print("Migration, publication, practice, history, crop and restore passed.")
