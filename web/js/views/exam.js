@@ -1,3 +1,4 @@
+import { readingContent } from './reading.js';
 import { images, hydrate } from '../core/library.js';
 import { el, box, btn, title, label, select } from '../core/ui.js';
 import {
@@ -393,12 +394,9 @@ export function view({ state, all, bank, save, go, signal, render }) {
     },
     current.flags[i] ? '⚑ Marked' : '⚐ Mark for review',
   );
-  const passage = q.passage
-    ? box(
-        'examPassage',
-        el('span', { class: 'eyebrow' }, 'Reading passage'),
-        el('p', { class: 'reading' }, q.passage),
-      )
+  const content = readingContent(q);
+  const passage = content.passage.length
+    ? box('examPassage', el('span', { class: 'eyebrow' }, 'Reading passage'), ...content.passage)
     : null;
   return box(
     'examRoom',
@@ -425,8 +423,8 @@ export function view({ state, all, bank, save, go, signal, render }) {
           el('span', { class: 'eyebrow' }, 'Module ' + exam.modules.length + ' · Question ' + (i + 1)),
           mark,
         ),
-        el('h2', {}, q.stem),
-        ...images(q),
+        el('h2', {}, content.stem),
+        ...content.artwork,
         options,
         q.section === 'Math' ? mathTools(false) : null,
       ),

@@ -10,8 +10,7 @@ const metric = (name, value, detail) =>
     el('strong', {}, String(value)),
     el('span', { class: 'muted' }, detail),
   );
-const sample = (rows) => {
-  const s = stats(rows);
+const sample = (s) => {
   return s.n ? s.correct + '/' + s.n + (s.n < 3 ? ' · small sample' : ' independent') : 'Not assessed';
 };
 export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
@@ -73,7 +72,12 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
       : firstSet
         ? 'Start with a short set of fresh questions.'
         : reason;
-    const overall = stats(attempts);
+    let n = 0,
+      correct = 0;
+    for (const row of totals.values()) {
+      n += row.n;
+      correct += row.correct;
+    }
     const stat = (icon, label, value, href, tone) =>
       el(
         'a',
@@ -161,7 +165,7 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
         stat(
           'diagnostic',
           'Accuracy',
-          overall.n ? Math.round((overall.correct * 100) / overall.n) + '%' : '—',
+          n ? Math.round((correct * 100) / n) + '%' : '—',
           'analytics',
           'violet',
         ),
@@ -202,7 +206,8 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
         'stack',
         root,
         box(
-          'card',
+          'card emptyReviews',
+          navIcon('solved'),
           el('h2', {}, 'No reviews yet'),
           el('p', {}, 'Questions appear here after practice.'),
           btn('Choose questions', () => go('bank'), true),
@@ -315,14 +320,35 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
       el('button', {}, 'Add result'),
     );
     const groupBy = select(['domain', 'skill', 'difficulty'], 'domain', draw),
-      table = box('card');
+      table = box('card breakdown');
     function draw() {
+      const field = groupBy.value;
+      const rows = new Map();
+      for (const q of bank) {
+        if (!rows.has(q[field])) rows.set(q[field], { n: 0, correct: 0 });
+      }
+      for (const a of attempts) {
+        if (!a.isFirstExposure || a.hintsUsed) continue;
+        const value = a.question[field];
+        const row = rows.get(value) || { n: 0, correct: 0 };
+        row.n++;
+        if (a.isCorrect) row.correct++;
+        rows.set(value, row);
+      }
       table.replaceChildren(
-        ...[...new Set(bank.map((q) => q[groupBy.value]))].map((value) =>
+        ...Array.from(rows, ([value, row]) =>
           box(
             'domain',
-            value,
-            el('strong', {}, sample(attempts.filter((a) => a.question[groupBy.value] === value))),
+            el('a', { href: '#/bank?' + new URLSearchParams({ [field]: value }) }, value),
+            row.n
+              ? el('progress', {
+                  class: 'setProgress',
+                  value: row.correct,
+                  max: row.n,
+                  'aria-label': value + ' accuracy',
+                })
+              : box('track'),
+            el('strong', {}, sample(row)),
           ),
         ),
       );
@@ -391,10 +417,15 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
     );
     const rest = settings.rest === today,
       limit = Math.max(1, Math.floor(settings.minutes / 2));
+    const byDay = new Map();
+    for (const a of attempts) {
+      const date = day(a.attemptedAt);
+      byDay.set(date, (byDay.get(date) || 0) + 1);
+    }
     const week = Array.from({ length: 7 }, (_, i) => {
       const date = new Date(now);
       date.setDate(date.getDate() - 6 + i);
-      const count = attempts.filter((a) => day(a.attemptedAt) === day(date)).length;
+      const count = byDay.get(day(date)) || 0;
       return box(
         'studyDay',
         el('small', {}, date.toLocaleDateString('en', { weekday: 'narrow' })),

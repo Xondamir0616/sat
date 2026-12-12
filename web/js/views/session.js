@@ -1,3 +1,4 @@
+import { readingContent } from './reading.js';
 import { hintsFor } from '../core/coaching.js';
 import { workedSolution, reviewStep } from './practice-feedback.js';
 import { images } from '../core/library.js';
@@ -167,45 +168,15 @@ export function view({ state, lessons, save, go, start, render, signal }) {
       'aria-label': 'Question number',
     }),
   );
-  const originalReading =
-    q.section === 'Reading and Writing' && q.collection && q.sourcePages?.length && q.assets?.length;
+  const content = readingContent(q);
   const details = box(
     'card questionContext',
     el('span', { class: 'eyebrow' }, q.section),
     el('h2', {}, q.skill),
     el('p', {}, q.domain + ' · ' + q.difficulty + ' · ' + q.provenance.reviewStatus),
-    originalReading ? images(q) : null,
-    originalReading && q.passage
-      ? el(
-          'details',
-          {},
-          el('summary', {}, 'Read passage as text'),
-          el('p', { class: 'reading' }, q.passage),
-        )
-      : q.passage
-        ? el('p', { class: 'reading' }, q.passage)
-        : null,
+    ...content.passage,
   );
-  const panel = box(
-    'card stack answerPanel',
-    el(
-      'h3',
-      {},
-      originalReading && q.stem === 'Use the original question shown below.'
-        ? 'Choose the best answer.'
-        : q.stem,
-    ),
-    ...(originalReading ? [] : images(q)),
-  );
-  if (originalReading) {
-    const dialog = el('dialog', { class: 'readingOriginal', 'aria-label': 'Original reading question' });
-    const close = btn('Close', () => dialog.close());
-    const enlarge = btn('Enlarge original question', () => {
-      dialog.replaceChildren(close, ...images(q));
-      dialog.showModal();
-    });
-    details.append(enlarge, dialog);
-  }
+  const panel = box('card stack answerPanel', el('h3', {}, content.stem), ...content.artwork);
   let response = s.answers[i] || '';
   const setResponse = async (v) => {
     const draft = JSON.stringify({ sessionId: s.id, index: i, value: v, at: Date.now() });
@@ -399,10 +370,10 @@ export function view({ state, lessons, save, go, start, render, signal }) {
       }),
     ),
   );
-  if (!originalReading && !q.passage) {
+  if (!content.passage.length) {
     root.classList.add('singleQuestion');
     panel.prepend(details);
     root.append(panel);
-  } else root.append(box(originalReading ? 'split readingSession' : 'split', details, panel));
+  } else root.append(box('split readingSession', details, panel));
   return root;
 }

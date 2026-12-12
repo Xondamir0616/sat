@@ -19,9 +19,38 @@ function profileWorker(input) {
 export function view({ state, all, builtin, taxonomy, save, toast }) {
   const cfg = state.settings,
     root = box('stack', title('Settings', 'Preferences and data for this browser profile.'));
-  const theme = select(['system', ...THEMES.map((t) => t.id)], window.__satTheme.get(), (v) =>
-    window.__satTheme.set(v),
-  );
+  const themes = box('themeOptions');
+  const palette = select(['system', ...THEMES.map((t) => t.id)], window.__satTheme.get(), (v) => {
+    window.__satTheme.set(v);
+    for (const button of themes.children)
+      button.setAttribute('aria-pressed', String(button.value === v));
+  });
+  palette.options[0].textContent = 'Use system setting';
+  for (const [index, t] of THEMES.entries()) {
+    palette.options[index + 1].textContent = t.label;
+    const preview = box('swatch');
+    for (const color of t.swatch) {
+      const chip = el('span');
+      chip.style.backgroundColor = color;
+      preview.append(chip);
+    }
+    themes.append(
+      el(
+        'button',
+        {
+          value: t.id,
+          title: t.desc,
+          'aria-pressed': String(palette.value === t.id),
+          onclick: () => {
+            palette.value = t.id;
+            palette.onchange();
+          },
+        },
+        preview,
+        t.label,
+      ),
+    );
+  }
   const target = el('input', {
     type: 'date',
     required: true,
@@ -50,7 +79,7 @@ export function view({ state, all, builtin, taxonomy, save, toast }) {
     box(
       'card settingsGrid',
       el('h2', {}, 'Preferences'),
-      label('Color palette', theme),
+      label('Color palette', palette),
       label(
         'Explanation language',
         select(['en', 'ru'], cfg.language, (v) => save((d) => (d.settings.language = v))),
@@ -58,6 +87,7 @@ export function view({ state, all, builtin, taxonomy, save, toast }) {
       label('Test target', target),
       label('Reduced motion', reduced),
       label('Feedback sounds', sound),
+      themes,
     ),
   );
   const base = builtin;

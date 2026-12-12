@@ -279,7 +279,10 @@ appearance.append(navIcon('moon'), navIcon('sun'));
 appearance.onclick = () => {
   window.__satTheme.set(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
   const control = main.querySelector('[aria-label="Color palette"]');
-  if (control) control.value = window.__satTheme.get();
+  if (control) {
+    control.value = window.__satTheme.get();
+    control.dispatchEvent(new Event('change'));
+  }
 };
 document.querySelector('.skip').onclick = (e) => {
   e.preventDefault();

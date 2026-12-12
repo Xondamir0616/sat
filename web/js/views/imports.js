@@ -1,3 +1,4 @@
+import { navIcon } from '../core/nav-icons.js';
 import { el, box, btn, label, select, title } from '../core/ui.js';
 import { request, images } from '../core/library.js';
 
@@ -242,7 +243,8 @@ export function view({ taxonomy, signal, libraryChanged }) {
     selected,
     offset = 0,
     status = '',
-    ticket = 0;
+    ticket = 0,
+    refreshTicket = 0;
   signal.addEventListener('abort', () => clearTimeout(timer));
   const expected = el('input', { type: 'number', min: 1, placeholder: 'Optional' });
   const section = select(['', 'Math', 'Reading and Writing'], '', defaults),
@@ -264,7 +266,12 @@ export function view({ taxonomy, signal, libraryChanged }) {
     accept: '.pdf,.json',
     onchange: (e) => upload([...e.target.files]),
   });
-  const drop = box('importDrop stack', label('Choose files or drop PDFs and JSON packs here', file));
+  const drop = box(
+    'importDrop stack',
+    navIcon('imports'),
+    label('Choose files or drop PDFs and JSON packs here', file),
+    el('small', {}, 'Your files stay on this computer. You choose what goes into practice.'),
+  );
   drop.ondragover = (e) => {
     e.preventDefault();
     drop.classList.add('dragging');
@@ -309,6 +316,7 @@ export function view({ taxonomy, signal, libraryChanged }) {
     try {
       const result = await request(op, { job: job.id }, body);
       if (op === 'reparse') {
+        ticket++;
         selected = null;
         detail.replaceChildren();
         report.textContent = 'Processing the saved PDF again. The new preview appears first.';
@@ -322,6 +330,7 @@ export function view({ taxonomy, signal, libraryChanged }) {
       await refresh();
       if (selected?.id === job.id) {
         if (op === 'remove') {
+          ticket++;
           selected = null;
           detail.replaceChildren();
         } else await preview(selected);
@@ -330,7 +339,7 @@ export function view({ taxonomy, signal, libraryChanged }) {
       report.textContent = e.message;
     }
   }
-  async function preview(j) {
+  async function preview(j, scroll = false) {
     const id = ++ticket;
     selected = j;
     try {
@@ -341,7 +350,16 @@ export function view({ taxonomy, signal, libraryChanged }) {
         limit: 10,
       });
       if (signal.aborted || id !== ticket) return;
+      if (status && !counts[status]) {
+        status = '';
+        offset = 0;
+        return preview(j, scroll);
+      }
       const total = status ? counts[status] || 0 : Object.values(counts).reduce((a, b) => a + b, 0);
+      if (offset && offset >= total) {
+        offset = Math.max(0, Math.floor((total - 1) / 10) * 10);
+        return preview(j, scroll);
+      }
       detail.replaceChildren(
         el('h2', {}, j.name),
         el(
@@ -409,32 +427,34 @@ export function view({ taxonomy, signal, libraryChanged }) {
           offset
             ? btn('Previous page', () => {
                 offset -= 10;
-                preview(j);
+                preview(j, true);
               })
             : null,
           offset + 10 < total
             ? btn('Next page', () => {
                 offset += 10;
-                preview(j);
+                preview(j, true);
               })
             : null,
           btn('Confirm eligible questions', () => action('confirm', j), true),
         ),
       );
+      if (scroll) detail.scrollIntoView();
     } catch (e) {
       report.textContent = e.message;
     }
   }
   async function refresh() {
+    const current = ++refreshTicket;
     clearTimeout(timer);
     try {
       const [list, sets] = await Promise.all([request('jobs'), request('collections')]);
-      if (signal.aborted) return;
+      if (signal.aborted || current !== refreshTicket) return;
       jobs.replaceChildren(
         ...list.map((j) =>
           box(
-            'card stack',
-            el('strong', {}, j.name),
+            'card stack sourceCard',
+            box('bar', navIcon('book'), el('strong', {}, j.name)),
             el(
               'p',
               {},
@@ -468,8 +488,7 @@ export function view({ taxonomy, signal, libraryChanged }) {
                 ? btn('Preview questions', () => {
                     offset = 0;
                     status = '';
-                    preview(j);
-                    detail.scrollIntoView();
+                    preview(j, true);
                   })
                 : null,
               ['running', 'queued'].includes(j.state)
@@ -533,11 +552,9 @@ export function view({ taxonomy, signal, libraryChanged }) {
       ),
       report,
     ),
-    el('h2', {}, 'Sources'),
-    jobs,
+    box('stack importGroup', el('h2', {}, 'Sources'), jobs),
     detail,
-    el('h2', {}, 'Practice collections'),
-    collections,
+    box('stack importGroup', el('h2', {}, 'Practice collections'), collections),
   );
   refresh();
   return root;
