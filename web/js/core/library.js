@@ -43,6 +43,27 @@ export async function hydrate(questions) {
   }
   return questions.map((q) => (q.bulk ? full.get(q.id + '@' + q.version) : q));
 }
+// PDF crops are addressed by SHA-256. Reuse recent crops across marking,
+// grading and review, keeping object URLs local to each image element.
+const crops = new Map();
+function crop(id) {
+  const cached = crops.get(id);
+  if (cached) {
+    crops.delete(id);
+    crops.set(id, cached);
+    return cached;
+  }
+  const pending = request('image', { id });
+  crops.set(id, pending);
+  if (crops.size > 12) crops.delete(crops.keys().next().value);
+  const discard = () => {
+    if (crops.get(id) === pending) crops.delete(id);
+  };
+  pending.then((blob) => {
+    if (blob.size > 1024 * 1024) discard();
+  }, discard);
+  return pending;
+}
 export function images(q) {
   return (q.assets || []).map((a) => {
     const img = document.createElement('img');
@@ -53,7 +74,9 @@ export function images(q) {
       if (!entries.some((e) => e.isIntersecting)) return;
       observer.disconnect();
       try {
-        const url = URL.createObjectURL(await request('image', { id: a.image }));
+        const blob = await crop(a.image);
+        if (!img.isConnected) return;
+        const url = URL.createObjectURL(blob);
         img.onload = img.onerror = () => URL.revokeObjectURL(url);
         img.src = url;
       } catch {

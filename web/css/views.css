@@ -927,3 +927,392 @@ main h3 {
     padding: 0 15px 4px;
   }
 }
+
+/* Set builder and question catalogue */
+.bankIntro {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 12px;
+}
+.bankIntro .importPanel {
+  grid-column: 2;
+  grid-row: 1/3;
+  padding: 10px 14px;
+  border-radius: 10px;
+  box-shadow: none;
+  color: var(--accent-strong);
+}
+.bankIntro .importPanel[open] {
+  grid-column: 1/-1;
+  grid-row: 3;
+  margin-top: 16px;
+  color: var(--text);
+  padding: 18px;
+}
+.builder {
+  gap: 14px;
+}
+.builder .filterPanel {
+  border-block: 1px solid var(--line-2);
+  padding-block: 12px;
+}
+.builder .filterPanel .filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 14px;
+}
+.builder .filters label {
+  min-width: 0;
+}
+.builder .filters input,
+.settingsGrid select {
+  width: 100%;
+}
+.builder > .filters:has(.primary) label:first-child {
+  flex: 0 1 120px;
+}
+.builder > .filters .primary {
+  padding-inline: 32px;
+}
+.matchSummary {
+  font-size: 14px;
+  font-weight: 550;
+  margin: 6px 0 -4px;
+}
+.questionList {
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: 15px;
+  scroll-margin-top: 20px;
+}
+.bankRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  border: none;
+  box-shadow: none;
+  border-radius: inherit;
+}
+.bankRow + .bankRow,
+.questionList > .bar {
+  border-top: 1px solid var(--line-2);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.questionList > .bar,
+.emptyList {
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+.questionName small {
+  display: block;
+  margin-top: 3px;
+}
+.badgeIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+.bankRow button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  border: none;
+  color: var(--muted);
+  padding: 0;
+}
+.bankRow [aria-pressed='true'] .icon {
+  color: var(--accent);
+  fill: currentColor;
+}
+.difficulty {
+  text-transform: capitalize;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 85px;
+}
+.difficulty::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--good);
+}
+.medium::before {
+  background: #e49821;
+}
+.hard::before {
+  background: var(--bad);
+}
+.lessonActions {
+  align-items: end;
+}
+.lessonActions input {
+  max-width: 95px;
+}
+.lessonActions small {
+  align-self: center;
+}
+.worked {
+  border-radius: 0 12px 12px 0;
+}
+@media (max-width: 940px) {
+  .bankIntro {
+    display: block;
+  }
+  .bankIntro .importPanel {
+    margin-top: 10px;
+  }
+  .builder .filters label {
+    flex-basis: 100%;
+  }
+  .bankRow {
+    grid-template-columns: 1fr auto;
+    gap: 5px;
+    padding: 14px;
+  }
+  .bankRow .badgeIcon {
+    display: none;
+  }
+  .bankRow button {
+    grid-row: 1/3;
+    grid-column: 2;
+  }
+}
+/* Practice and exam */
+.singleQuestion {
+  max-width: 900px;
+  margin: auto;
+}
+.singleQuestion .questionContext {
+  padding: 0 0 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line-2);
+  border-radius: 0;
+  box-shadow: none;
+}
+.questionContext h2 {
+  margin: 6px 0;
+  font-size: 21px;
+}
+.questionContext p:not(.reading) {
+  font-size: 14px;
+}
+.singleQuestion .questionContext p {
+  margin-bottom: 0;
+}
+.practiceHead .intro p {
+  text-transform: capitalize;
+  font-size: 14px;
+}
+.setProgress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 5px;
+  accent-color: var(--accent);
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--line-2);
+}
+.setProgress::-webkit-progress-bar {
+  background: transparent;
+}
+.setProgress::-webkit-progress-value {
+  background: var(--accent);
+}
+.setProgress::-moz-progress-bar {
+  background: var(--accent);
+}
+.answerPanel {
+  gap: 12px;
+  align-content: start;
+}
+.answerPanel > h3 {
+  line-height: 1.5;
+  margin: 0 0 5px;
+}
+.answerPanel .result {
+  background: var(--surface-2);
+  border-radius: 10px;
+}
+.answerPanel .result:has(.questionImage) {
+  padding-inline: 12px;
+}
+.answerPanel .result p:last-child {
+  margin-bottom: 0;
+}
+.choice {
+  position: relative;
+  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  border-radius: 12px;
+  padding: 11px 14px;
+}
+.choice b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  width: 29px;
+  height: 29px;
+  border: 1px solid var(--line-3);
+  font-size: 14px;
+}
+.choice:has(:checked) b {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+.choice input {
+  opacity: 0;
+  position: absolute;
+  width: 29px;
+  height: 29px;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+}
+.choice:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.choice:not(:has(:disabled)):hover {
+  border-color: var(--accent);
+}
+.choice.ruled {
+  color: var(--muted);
+}
+.choice.ruled input {
+  opacity: 0;
+}
+.choice.rightChoice {
+  border-color: var(--good);
+  background: var(--good-soft);
+}
+.choice.wrongChoice {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+.choice.rightChoice b {
+  background: var(--good);
+  color: var(--on-good);
+}
+.choice.wrongChoice b {
+  background: var(--bad);
+  color: var(--accent-ink);
+}
+.choiceRow {
+  align-items: center;
+  gap: 8px;
+}
+.choiceRow button {
+  border: none;
+  color: var(--text-2);
+  font-size: 12px;
+  min-width: 48px;
+}
+.examGrid {
+  align-items: stretch;
+}
+.examGrid .stack {
+  align-content: start;
+  gap: 14px;
+}
+.examGrid label {
+  width: 100%;
+}
+.examGrid .card {
+  padding: clamp(20px, 2.2vw, 32px);
+}
+.examGrid .card h2 {
+  margin: 0;
+}
+.examGrid .card p {
+  margin: 0 0 10px;
+}
+.plan {
+  background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--surface);
+}
+.examTop,
+.examFoot {
+  background: var(--surface-2);
+}
+.examFoot button,
+.examTop button {
+  border-radius: 24px;
+}
+.examFoot .primary {
+  min-width: 100px;
+}
+.examQuestion .spread {
+  padding: 8px 14px;
+  background: var(--surface-2);
+  border-bottom: 2px dashed var(--line-3);
+  gap: 5px;
+}
+.examQuestion .eyebrow {
+  color: var(--text);
+  text-transform: none;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.examQuestion h2 {
+  font-size: clamp(18px, 1.5vw, 24px);
+  margin-top: 20px;
+}
+.examQuestion .choiceRow {
+  margin-bottom: 10px;
+}
+@media (min-width: 960px) {
+  .examTop {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .examTop .bar {
+    justify-content: flex-end;
+  }
+  .examBody.hasPassage {
+    overflow: hidden;
+  }
+  .examBody.hasPassage > div {
+    overflow: auto;
+    min-height: 0;
+    padding: clamp(24px, 3vw, 50px);
+  }
+}
+@media (max-width: 610px) {
+  .practiceHead {
+    gap: 4px;
+  }
+  .practiceHead h1 {
+    font-size: 21px;
+  }
+  .practiceHead button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .choice {
+    padding: 9px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .choice b,
+  .choice input {
+    width: 24px;
+    height: 24px;
+  }
+}

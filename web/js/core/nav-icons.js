@@ -1,5 +1,6 @@
 // Navigation glyphs adapted from the supplied IELTS reference.
 const shapes = {
+  bookmark: [['path', { d: 'M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z' }]],
   panel: [
     ['rect', { x: 3, y: 4, width: 18, height: 16, rx: 3 }],
     ['path', { d: 'M9 4v16' }],

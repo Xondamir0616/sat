@@ -1,3 +1,4 @@
+import { navIcon } from '../core/nav-icons.js';
 import { el, box, btn, label, select, title, download } from '../core/ui.js';
 import { smartSet } from '../core/smart.js';
 import { request, summaries } from '../core/library.js';
@@ -15,8 +16,8 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
     ),
   );
   const filters = box('bar filters'),
-    list = box('stack'),
-    summary = el('p'),
+    list = box('questionList'),
+    summary = el('p', { class: 'matchSummary', 'aria-live': 'polite' }),
     readingCheck = el('a', { hidden: true }, 'Check my Reading and Writing domains'),
     count = el('input', { type: 'number', min: 1, value: diag ? 8 : 5 });
   const controls = {};
@@ -77,11 +78,18 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
     skill: [...new Set(bank.map((q) => q.skill))],
     difficulty: ['easy', 'medium', 'hard'],
     review: ['draft', 'reviewed', 'published'],
-    status: ['Unseen', 'Attempted', 'Incorrect', 'Bookmarked', 'Due'],
+    status: diag ? ['Unseen', 'Bookmarked'] : ['Unseen', 'Attempted', 'Incorrect', 'Bookmarked', 'Due'],
   };
   let pool = [];
   for (const [k, values] of Object.entries(options)) {
-    controls[k] = select(['All', ...values], params.get(k) || 'All', refresh);
+    controls[k] = select(
+      ['All', ...values],
+      values.includes(params.get(k)) ? params.get(k) : 'All',
+      () => {
+        page = 0;
+        refresh();
+      },
+    );
     filters.append(label(k[0].toUpperCase() + k.slice(1), controls[k]));
   }
   const search = el('input', {
@@ -114,6 +122,7 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
   );
   smart.hidden = mode.value !== 'smart';
   mode.onchange = () => (smart.hidden = mode.value !== 'smart');
+  const pageSize = 20;
   let page = 0,
     matchIds = new Set(),
     searchTicket = 0,
@@ -125,7 +134,7 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
     matchIds = new Set();
     refresh();
     clearTimeout(debounce);
-    if (term)
+    if (term && source.value !== 'local')
       debounce = setTimeout(async () => {
         try {
           const hits = await summaries(term, source.value);
@@ -138,7 +147,38 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
         }
       }, 180);
   }
+  signal.addEventListener('abort', () => clearTimeout(debounce));
+  function bookmark(q) {
+    const id = key(q);
+    const active = marked.has(id);
+    const button = btn(navIcon('bookmark'), async () => {
+      button.disabled = true;
+      try {
+        let saved;
+        await save((s) => {
+          saved = !s.marks.includes(id);
+          s.marks = saved ? [...s.marks, id] : s.marks.filter((x) => x !== id);
+        }, false);
+        if (signal.aborted) return;
+        if (saved) marked.add(id);
+        else marked.delete(id);
+        refresh();
+      } finally {
+        button.disabled = false;
+      }
+    });
+    button.title = active ? 'Unbookmark' : 'Bookmark';
+    button.setAttribute('aria-label', button.title);
+    button.setAttribute('aria-pressed', String(active));
+    return button;
+  }
   function refresh() {
+    const term = search.value.trim().toLowerCase();
+    const today = day(Date.now());
+    const active = Object.keys(options)
+      .filter((k) => k !== 'status' && controls[k].value !== 'All')
+      .map((k) => [k, controls[k].value]);
+
     const status = controls.status.value;
     const readingSource =
       source.value &&
@@ -153,26 +193,24 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
       return (
         (!diag || !seen.has(q.id)) &&
         (!source.value || (source.value === 'local' ? !q.bulk : q.sources?.includes(source.value))) &&
-        Object.keys(options)
-          .filter((k) => k !== 'status')
-          .every(
-            (k) =>
-              controls[k].value === 'All' ||
-              (k === 'review' ? q.provenance.reviewStatus : q[k]) === controls[k].value,
-          ) &&
+        active.every(
+          ([field, value]) => (field === 'review' ? q.provenance.reviewStatus : q[field]) === value,
+        ) &&
         (status === 'All' ||
           (status === 'Unseen' && !seen.has(q.id)) ||
           (status === 'Attempted' && seen.has(q.id)) ||
           (status === 'Incorrect' && incorrect.has(q.id)) ||
           (status === 'Bookmarked' && marked.has(key(q))) ||
-          (status === 'Due' && state.errors[key(q)]?.due <= day(Date.now()))) &&
-        (matchIds.has(q.id) ||
-          [q.skill, q.domain, q.stem, q.passage]
+          (status === 'Due' && state.errors[key(q)]?.due <= today)) &&
+        (!term ||
+          matchIds.has(q.id) ||
+          [q.originalId || q.id, q.skill, q.domain, q.stem, q.passage]
             .join(' ')
             .toLowerCase()
-            .includes(search.value.trim().toLowerCase()))
+            .includes(term))
       );
     });
+    begin.disabled = !pool.length;
     summary.textContent =
       pool.length +
       ' matching questions · ' +
@@ -180,37 +218,50 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
       ' awaiting independent review';
     count.max = Math.max(1, pool.length);
     if (!manualCount) count.value = Math.min(diag ? 8 : 5, Number(count.max));
-    page = Math.min(page, Math.max(0, Math.ceil(pool.length / 40) - 1));
+    page = Math.min(page, Math.max(0, Math.ceil(pool.length / pageSize) - 1));
     list.replaceChildren(
-      ...pool.slice(page * 40, (page + 1) * 40).map((q) =>
-        box(
-          'questionRow spread',
+      ...pool
+        .slice(page * pageSize, (page + 1) * pageSize)
+        .map((q) =>
           box(
-            '',
-            el('strong', {}, q.skill),
-            el(
-              'div',
-              { class: 'muted' },
-              (q.originalId || q.id) +
-                ' · ' +
-                q.section +
-                ' · ' +
-                q.difficulty +
-                ' · ' +
-                q.provenance.reviewStatus +
-                (seen.has(q.id) ? ' · seen' : ''),
+            'questionRow bankRow',
+            box('badgeIcon', navIcon(q.section === 'Math' ? 'math' : 'book')),
+            box(
+              'questionName',
+              el('strong', {}, q.skill),
+              el(
+                'small',
+                {},
+                [
+                  q.originalId || q.id,
+                  q.section,
+                  q.provenance.reviewStatus,
+                  seen.has(q.id) ? 'seen' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+              ),
             ),
-          ),
-          btn(marked.has(key(q)) ? 'Unbookmark' : 'Bookmark', () =>
-            save((s) => {
-              const id = key(q);
-              s.marks = s.marks.includes(id) ? s.marks.filter((x) => x !== id) : [...s.marks, id];
-            }),
+            el('span', { class: 'difficulty ' + q.difficulty }, q.difficulty),
+            bookmark(q),
           ),
         ),
-      ),
     );
-    if (pool.length > 40)
+    if (!pool.length)
+      list.append(
+        box(
+          'emptyList',
+          el('strong', {}, 'No matching questions'),
+          el(
+            'p',
+            {},
+            diag
+              ? 'Try another source or a broader filter for unseen questions.'
+              : 'Try another source or clear a filter.',
+          ),
+        ),
+      );
+    if (pool.length > pageSize)
       list.append(
         box(
           'bar',
@@ -218,13 +269,15 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
             ? btn('Previous page', () => {
                 page--;
                 refresh();
+                list.scrollIntoView();
               })
             : null,
-          el('span', {}, 'Page ' + (page + 1) + ' of ' + Math.ceil(pool.length / 40)),
-          (page + 1) * 40 < pool.length
+          el('span', {}, 'Page ' + (page + 1) + ' of ' + Math.ceil(pool.length / pageSize)),
+          (page + 1) * pageSize < pool.length
             ? btn('Next page', () => {
                 page++;
                 refresh();
+                list.scrollIntoView();
               })
             : null,
         ),
@@ -268,11 +321,11 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
     );
   }
   count.required = true;
+  const begin = btn(diag ? 'Begin diagnostic' : 'Start set', launch, true);
   root.append(
     box(
-      'card stack',
-      label('Search', search),
-      label('Source', source),
+      'card stack builder',
+      box('bar filters', label('Search', search), label('Source', source)),
       el(
         'details',
         {
@@ -282,16 +335,11 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
         el('summary', {}, 'Filter questions'),
         filters,
       ),
-      box(
-        'bar filters',
-        label('Set size', count),
-        diag ? null : label('Mode', mode),
-        btn(diag ? 'Begin diagnostic' : 'Start set', launch, true),
-      ),
+      box('bar filters', label('Set size', count), diag ? null : label('Mode', mode), begin),
       smart,
       readingCheck,
-      summary,
     ),
+    summary,
     list,
     el(
       'details',
@@ -302,8 +350,11 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
       ),
     ),
   );
-  if (!diag)
-    root.insertBefore(questionEditor({ taxonomy, all, go, save, start, toast }), root.children[1]);
+  if (!diag) {
+    const editor = questionEditor({ taxonomy, all, go, save, start, toast });
+    root.firstChild.append(editor);
+    root.firstChild.classList.add('bankIntro');
+  }
   refresh();
   return root;
 }

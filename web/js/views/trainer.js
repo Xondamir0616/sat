@@ -1,4 +1,4 @@
-import { el, box, btn, title } from '../core/ui.js';
+import { el, box, btn, title, label } from '../core/ui.js';
 
 export function view({ bank, state, params, start, lessons }) {
   const available = [...new Set(bank.map((q) => q.skill))].sort(
@@ -42,6 +42,13 @@ export function view({ bank, state, params, start, lessons }) {
       ),
     ),
   );
+  const size = el('input', {
+    type: 'number',
+    min: 1,
+    max: pool.length,
+    required: true,
+    value: Math.min(5, unseen.length || pool.length),
+  });
   const lesson = el(
     'article',
     { class: 'card lesson' },
@@ -53,7 +60,16 @@ export function view({ bank, state, params, start, lessons }) {
       : null,
     box(
       'lessonActions',
-      btn('Practice this skill', () => start(unseen.length ? unseen : pool, 'practice'), true),
+      label('Set size', size),
+      btn(
+        'Practice this skill',
+        () => {
+          if (!size.reportValidity()) return;
+          const questions = [...unseen, ...pool.filter((q) => seen.has(q.id))];
+          start(questions.slice(0, Number(size.value)), 'practice');
+        },
+        true,
+      ),
       el('small', {}, unseen.length + ' unseen · ' + pool.length + ' available'),
     ),
   );

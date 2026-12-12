@@ -6,7 +6,7 @@ import { tutor } from '../core/tutor.js';
 import { mathTools } from '../core/math-tools.js';
 import { key, record } from '../core/model.js';
 import { configureSound, sound } from '../core/sound.js';
-export function view({ state, bank, lessons, save, go, start, render, signal }) {
+export function view({ state, lessons, save, go, start, render, signal }) {
   const s = state.session;
   if (!s)
     return box(
@@ -149,21 +149,28 @@ export function view({ state, bank, lessons, save, go, start, render, signal }) 
     const t = setInterval(tick, 500);
     signal.addEventListener('abort', () => clearInterval(t));
   }
+  const focus = btn(document.body.hasAttribute('data-focus') ? 'Exit focus mode' : 'Focus mode', () => {
+    focus.textContent = document.body.toggleAttribute('data-focus') ? 'Exit focus mode' : 'Focus mode';
+  });
   root.append(
     box(
-      'spread',
+      'spread practiceHead',
       title('Practice session', s.mode + ' · Question ' + (i + 1) + ' of ' + s.questions.length),
-      box(
-        'bar',
-        timer,
-        btn('Focus mode', () => document.body.toggleAttribute('data-focus')),
-      ),
+      box('bar', timer, focus),
     ),
+  );
+  root.append(
+    el('progress', {
+      class: 'setProgress',
+      max: s.questions.length,
+      value: i + 1,
+      'aria-label': 'Question number',
+    }),
   );
   const originalReading =
     q.section === 'Reading and Writing' && q.collection && q.sourcePages?.length && q.assets?.length;
   const details = box(
-    'card',
+    'card questionContext',
     el('span', { class: 'eyebrow' }, q.section),
     el('h2', {}, q.skill),
     el('p', {}, q.domain + ' · ' + q.difficulty + ' · ' + q.provenance.reviewStatus),
@@ -180,7 +187,7 @@ export function view({ state, bank, lessons, save, go, start, render, signal }) 
         : null,
   );
   const panel = box(
-    'card stack',
+    'card stack answerPanel',
     el(
       'h3',
       {},
@@ -232,6 +239,10 @@ export function view({ state, bank, lessons, save, go, start, render, signal }) 
         el('b', {}, o.id),
         o.text,
       );
+      if (feedback) {
+        if (o.id === q.correctOptionId) choice.classList.add('rightChoice');
+        else if (o.id === response) choice.classList.add('wrongChoice');
+      }
       const exclude = btn(ruled ? 'Restore' : 'Eliminate', () =>
         edit((l) => {
           l.eliminated ??= {};
@@ -388,6 +399,10 @@ export function view({ state, bank, lessons, save, go, start, render, signal }) 
       }),
     ),
   );
-  root.append(box(originalReading ? 'split readingSession' : 'split', details, panel));
+  if (!originalReading && !q.passage) {
+    root.classList.add('singleQuestion');
+    panel.prepend(details);
+    root.append(panel);
+  } else root.append(box(originalReading ? 'split readingSession' : 'split', details, panel));
   return root;
 }
