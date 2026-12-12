@@ -1,5 +1,34 @@
 // Navigation glyphs adapted from the supplied IELTS reference.
 const shapes = {
+  panel: [
+    ['rect', { x: 3, y: 4, width: 18, height: 16, rx: 3 }],
+    ['path', { d: 'M9 4v16' }],
+  ],
+  search: [
+    ['circle', { cx: 10.5, cy: 10.5, r: 7 }],
+    ['path', { d: 'M16 16l5 5' }],
+  ],
+  moon: [['path', { d: 'M21 13.5A9 9 0 0 1 10.5 3 9 9 0 1 0 21 13.5Z' }]],
+  sun: [
+    ['circle', { cx: 12, cy: 12, r: 4 }],
+    ['path', { d: 'M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2' }],
+  ],
+  imports: [['path', { d: 'M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4M12 16V3m-5 5 5-5 5 5' }]],
+  flag: [['path', { d: 'M5 21V4c5-5 9 4 15 0v10c-6 4-10-5-15 0' }]],
+  arrow: [['path', { d: 'M4 12h16m-6-6 6 6-6 6' }]],
+  chevron: [['path', { d: 'm9 6 6 6-6 6' }]],
+  book: [['path', { d: 'M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14' }]],
+  math: [['path', { d: 'M3 17 17 3v14H3ZM6 21h15V6M12 13h1v-1' }]],
+  solved: [['path', { d: 'M21 11v1a9 9 0 1 1-5-8M8 11l4 4L22 4' }]],
+  spark: [
+    [
+      'path',
+      {
+        d: 'M10 3c1.1 6.8 2.2 7.9 9 9-6.8 1.1-7.9 2.2-9 9-1.1-6.8-2.2-7.9-9-9 6.8-1.1 7.9-2.2 9-9ZM19 2v5m-2.5-2.5h5',
+      },
+    ],
+  ],
+
   dashboard: [
     [
       'rect',

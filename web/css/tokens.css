@@ -1,7 +1,13 @@
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url('../assets/dm-sans.woff2') format('woff2');
+}
 /* Design tokens. Themes are resolved by js/theme-boot.js into data-theme="dark" | "light";
    the extra palettes in themes.css override these colors through data-palette. */
 :root {
-  --font-ui: "Inter", "Noto Sans", "Ubuntu", "Liberation Sans", system-ui, sans-serif;
+  --font-ui: "DM Sans", "Inter", "Noto Sans", "Ubuntu", "Liberation Sans", system-ui, sans-serif;
   --font-read: "Noto Serif", "Literata", "Source Serif 4", "C059", "DejaVu Serif", Georgia, serif;
   --font-mono: "JetBrains Mono", "Noto Sans Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
   --font-type: var(--font-ui);
@@ -29,9 +35,9 @@
   --sp-6: 24px;
   --sp-8: 32px;
 
-  --sidebar-w: 216px;
+  --sidebar-w: 228px;
   --sidebar-w-collapsed: 62px;
-  --topbar-h: 52px;
+  --topbar-h: 64px;
 
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
@@ -103,25 +109,25 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f3f1eb;
-  --bg-2: #ebe8e0;
-  --surface: #fffefb;
-  --surface-2: #f8f6f1;
-  --surface-3: #efece5;
-  --surface-hover: #f4f2ec;
-  --line: rgba(24, 26, 32, .08);
-  --line-2: rgba(24, 26, 32, .14);
-  --line-3: rgba(24, 26, 32, .24);
-  --text: #1b1d22;
-  --text-2: #474b54;
-  --muted: #757984;
+  --bg: #f6f8fc;
+  --bg-2: #eef2fa;
+  --surface: #ffffff;
+  --surface-2: #f5f7fc;
+  --surface-3: #e9eef9;
+  --surface-hover: #f1f5ff;
+  --line: rgba(41, 68, 115, .08);
+  --line-2: rgba(41, 68, 115, .14);
+  --line-3: rgba(41, 68, 115, .24);
+  --text: #142341;
+  --text-2: #53627c;
+  --muted: #64738d;
   --faint: #a2a5ad;
 
-  --accent: #3a55d4;
-  --accent-strong: #2a41ad;
+  --accent: #285ce1;
+  --accent-strong: #194fcf;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(58, 85, 212, .09);
-  --accent-line: rgba(58, 85, 212, .35);
+  --accent-soft: rgba(40, 92, 225, .09);
+  --accent-line: rgba(40, 92, 225, .35);
 
   --good: #13874f;
   --good-ink: #0f7a47;
@@ -141,10 +147,10 @@
   --key-face: #ffffff;
   --key-side: #d9d5cb;
 
-  --chart-surface: #fffefb;
+  --chart-surface: #ffffff;
   --chart-grid: #e7e5de;
   --chart-axis: #c6c3b9;
-  --chart-text: #474b54;
+  --chart-text: #53627c;
   --chart-muted: #7d7c76;
   --series-1: #2a78d6;
   --series-2: #eb6834;

@@ -5,7 +5,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 15px/1.55 var(--font-ui);
+  font: 14.5px/1.5 var(--font-ui);
 }
 [hidden] {
   display: none !important;
@@ -39,9 +39,13 @@ summary:focus-visible {
 button,
 .btn {
   cursor: pointer;
-  border: 1px solid var(--line-3);
+  border: 1px solid var(--line-2);
   background: var(--surface);
-  border-radius: 7px;
+  border-radius: 9px;
+  font-size: 14px;
+  transition:
+    background var(--dur-1),
+    border-color var(--dur-1);
   padding: 9px 15px;
   text-decoration: none;
   font-weight: 600;
@@ -60,8 +64,11 @@ textarea {
   max-width: 100%;
   padding: 9px 12px;
   background: var(--surface);
-  border: 1px solid var(--line-3);
-  border-radius: 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  min-width: 0;
+  font-weight: 450;
+  font-size: 14px;
 }
 textarea {
   width: 100%;
@@ -81,14 +88,14 @@ h1,
 h2,
 .display {
   font-family: var(--font-ui);
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: -0.035em;
 }
 h1 {
-  font-size: clamp(28px, 3vw, 38px);
+  font-size: clamp(26px, 2.45vw, 33px);
 }
 h2 {
-  font-size: 22px;
+  font-size: 20px;
 }
 h3 {
   font-size: 17px;
@@ -129,4 +136,30 @@ small {
 }
 .primary:hover {
   background: var(--accent-strong);
+}
+
+summary {
+  cursor: pointer;
+}
+button,
+select,
+input {
+  min-height: 40px;
+}
+input:is([type='radio'], [type='checkbox']) {
+  min-height: 0;
+  accent-color: var(--accent);
+}
+button:disabled {
+  pointer-events: none;
+}
+a {
+  text-underline-offset: 3px;
+}
+select {
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+label {
+  min-width: 0;
 }

@@ -12,7 +12,7 @@ FILES = [
     'server/bulk_api.py','server/library_backup.py','server/page_worker.py','server/worker_limits.py',
     'tests/bulk_tests.py','tests/bulk_browser.py','tests/bulk_benchmark.py',
     'packaging/vendor_pdf.py', 'tests/exam_browser.py', 'tests/browser_smoke.py', 'tests/run_tests.py',
-    'web/index.html', 'web/data/questions.json', 'web/data/lessons.json',
+    'web/index.html', 'web/assets/summit.webp', 'web/assets/dm-sans.woff2', 'web/assets/dm-sans-LICENSE.txt', 'web/data/questions.json', 'web/data/lessons.json',
     'web/data/taxonomy.json','web/data/category-ids.json',
 ]
 SOURCE_PATTERNS = ['web/js/**/*.js', 'web/css/*.css', 'tests/frontend/*.test.js', 'docs/*.md']

@@ -32,31 +32,3 @@ export function download(name, value) {
   el('a', { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
-export function diagram() {
-  const c = el('canvas', { 'aria-hidden': 'true', width: 500, height: 300 });
-  const ctx = c.getContext('2d');
-  if (!ctx) return c;
-  ctx.strokeStyle = '#73907d';
-  ctx.lineWidth = 0.7;
-  for (let x = 0; x < 500; x += 25) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, 300);
-    ctx.stroke();
-  }
-  for (let y = 0; y < 300; y += 25) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(500, y);
-    ctx.stroke();
-  }
-  ctx.translate(265, 150);
-  ctx.rotate(-0.45);
-  for (let i = 0; i < 17; i++) {
-    ctx.strokeStyle = i % 4 ? '#b1cb8c' : '#e2f1a4';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 130, 16 + i * 5, (Math.PI * i) / 20, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  return c;
-}

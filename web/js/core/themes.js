@@ -16,7 +16,7 @@ export const THEMES = [
     label: 'Paper',
     base: 'light',
     desc: 'Daylight exam room',
-    swatch: ['#f3f1eb', '#fffefb', '#3a55d4', '#1b1d22'],
+    swatch: ['#f6f8fc', '#ffffff', '#285ce1', '#142341'],
   },
   {
     id: 'midnight',

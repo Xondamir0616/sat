@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>SAT Training Lab</title>
+    <link rel="preload" href="/assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
     <script src="/js/theme-boot.js"></script>
     <link rel="stylesheet" href="/css/tokens.css" />
     <link rel="stylesheet" href="/css/themes.css" />
@@ -14,17 +15,26 @@
   <body>
     <a class="skip" href="#main">Skip to workspace</a>
     <aside>
-      <div class="brand"><span class="logo">∿</span><span>SAT Training Lab</span></div>
-      <nav aria-label="Workspace"></nav>
+      <a href="#/dashboard" class="brand" aria-label="SAT Training Lab">
+        <svg viewBox="0 0 40 36" aria-hidden="true">
+          <path d="M1 31 16 4l6 11-9 16Z" fill="#285ee8" />
+          <path d="m17 31 11-20 11 20Z" fill="#649aff" />
+          <circle cx="29" cy="5" r="4" fill="#ff8b3e" />
+        </svg>
+        <span>SAT Training Lab</span>
+      </a>
+      <nav aria-label="Workspace" id="routes"></nav>
+      <a id="target" href="#/settings"></a>
     </aside>
     <div class="workspace">
       <header>
-        <button id="menu" aria-label="Toggle navigation">☰</button
-        ><span>Workspace <b>/</b> <strong id="crumb">Overview</strong></span>
+        <button id="menu" aria-label="Toggle navigation" aria-controls="routes"></button>
+        <strong id="crumb">Overview</strong>
         <div class="modeSwitch" aria-label="Workspace mode">
           <a href="#/dashboard" id="studyMode">Study mode</a><a href="#/exam" id="examMode">Exam mode</a>
         </div>
-        <button id="search">Find a page <kbd>Ctrl K</kbd></button>
+        <button id="search" aria-label="Find a page"><kbd>Ctrl K</kbd></button>
+        <button id="appearance" aria-label="Switch color theme"></button>
       </header>
       <p id="warning" role="alert" hidden></p>
       <main id="main" tabindex="-1">Opening your workspace…</main>

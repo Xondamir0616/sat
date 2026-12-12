@@ -1,7 +1,8 @@
 import { workedSolution } from './practice-feedback.js';
+import { navIcon } from '../core/nav-icons.js';
 import { images } from '../core/library.js';
-import { el, box, btn, label, select, title, diagram } from '../core/ui.js';
-import { day, stats, recommend, categories } from '../core/model.js';
+import { el, box, btn, label, select, title } from '../core/ui.js';
+import { day, stats, recommend, categories, key } from '../core/model.js';
 const metric = (name, value, detail) =>
   box(
     'metric',
@@ -20,68 +21,171 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
   const errors = Object.values(state.errors).sort((a, b) => a.due.localeCompare(b.due));
   const due = errors.filter((e) => e.due <= today),
     attempts = state.attempts;
-  const [action, reason, path] = recommend(state, bank, now);
-  const domainPanel = (section) => {
-    const qs = bank.filter((q) => q.section === section);
-    return box(
-      'card',
-      el('span', { class: 'eyebrow' }, qs.length + ' questions'),
-      el('h2', {}, section),
-      [...new Set(qs.map((q) => q.domain))].map((d) =>
-        box(
-          'domain',
-          el('span', {}, d),
-          el('small', {}, sample(attempts.filter((a) => a.question.domain === d))),
-        ),
-      ),
-    );
-  };
+  const [action, reason, path] = ['dashboard', 'planner'].includes(route)
+    ? recommend(state, bank, now)
+    : [];
   if (route === 'dashboard') {
     const score = state.scores.at(-1);
+    const totals = new Map(),
+      minutes = new Map();
+    const seen = new Set();
+    for (const a of attempts) {
+      seen.add(a.questionId);
+      const date = day(a.attemptedAt);
+      minutes.set(date, (minutes.get(date) || 0) + a.durationMs / 60000);
+      if (!a.isFirstExposure || a.hintsUsed) continue;
+      const domain = a.question.domain;
+      const row = totals.get(domain) || { n: 0, correct: 0 };
+      row.n++;
+      if (a.isCorrect) row.correct++;
+      totals.set(domain, row);
+    }
+    const todayMinutes = Math.floor(minutes.get(today) || 0);
+    const goal = settings.minutes;
+    const ring = box('ring', navIcon('exam'));
+    ring.style.setProperty('--complete', Math.min(100, (100 * todayMinutes) / goal) + '%');
+    ring.setAttribute('aria-hidden', 'true');
+    const week = Array.from({ length: 7 }, (_, i) => {
+      const date = new Date(now);
+      date.setDate(date.getDate() - 6 + i);
+      const active = minutes.has(day(date));
+      return box(
+        'dayMark',
+        el('small', {}, date.toLocaleDateString('en', { weekday: 'short' }).slice(0, 2)),
+        el(
+          'span',
+          { class: active ? 'done' : i === 6 ? 'today' : '', title: day(date) },
+          active ? '✓' : date.getDate(),
+        ),
+      );
+    });
+    const session = state.session;
+    const resume = session && !session.done;
+    const firstSet = !attempts.length && !resume;
+    const actionText = firstSet ? 'Ready to practice?' : action;
+    const actionInfo = resume
+      ? 'Question ' +
+        (session.index + 1) +
+        ' of ' +
+        session.questions.length +
+        ' · ' +
+        session.questions[session.index].skill
+      : firstSet
+        ? 'Start with a short set of fresh questions.'
+        : reason;
+    const overall = stats(attempts);
+    const stat = (icon, label, value, href, tone) =>
+      el(
+        'a',
+        { class: 'quickStat ' + tone, href: '#/' + href },
+        box('symbol', navIcon(icon)),
+        box('', el('small', {}, label), el('strong', {}, value)),
+      );
+    const sectionCard = (section, icon, tone) => {
+      const pool = bank.filter((q) => q.section === section);
+      const qs = new URLSearchParams({ section });
+      return box(
+        'card subject ' + tone,
+        el(
+          'a',
+          { class: 'subjectHead', href: '#/bank?' + qs },
+          box('symbol', navIcon(icon)),
+          box(
+            '',
+            el('h3', {}, section),
+            el('small', {}, pool.length.toLocaleString('en') + ' questions'),
+          ),
+          navIcon('arrow'),
+        ),
+        [...new Set(pool.map((q) => q.domain))].map((domain) => {
+          const row = totals.get(domain);
+          return el(
+            'a',
+            { class: 'subjectRow', href: '#/bank?' + new URLSearchParams({ section, domain }) },
+            el('span', {}, domain),
+            el('small', {}, row ? row.correct + ' / ' + row.n : 'Not started'),
+            navIcon('chevron'),
+          );
+        }),
+      );
+    };
     return box(
-      'stack',
-      title('Study overview', 'Your practice, review schedule, and domain progress.'),
+      'stack overview',
       box(
-        'hero',
-        el('span', { class: 'eyebrow' }, 'Your next session'),
-        el('h2', {}, action),
-        el('p', {}, reason),
-        btn(
-          (path === 'session'
-            ? 'Continue session'
-            : path === 'errors'
-              ? 'Open Error Lab'
-              : 'Choose questions') + '  →',
-          () => go(path),
-        ),
-        diagram(),
-      ),
-      box(
-        'statStrip',
-        metric('Practice bank', bank.length, 'Original and imported questions'),
-        metric('Due for review', due.length, 'Ready to revisit today'),
-        metric(
-          'Target date',
-          new Date(settings.target + 'T12:00:00').toLocaleDateString('en', {
-            month: 'short',
-            day: 'numeric',
-          }),
-          settings.target.slice(0, 4) + ' test target',
+        'spread pageHeading',
+        el('h1', {}, 'Study overview'),
+        box(
+          'bar',
+          navIcon('planner'),
+          new Date(now).toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' }),
         ),
       ),
       box(
-        'section spread',
-        el('h2', {}, 'Domain progress'),
-        btn('View analytics', () => go('analytics')),
+        'daily',
+        box(
+          'hero',
+          box('eyebrow bar', navIcon('spark'), 'Next session'),
+          el('h2', {}, actionText),
+          el('p', {}, actionInfo),
+          el(
+            'button',
+            { class: 'primary bar', onclick: () => go(path) },
+            resume ? 'Continue session' : path === 'errors' ? 'Open Error Lab' : 'Choose questions',
+            navIcon('arrow'),
+          ),
+        ),
+        box(
+          'card goal',
+          box(
+            'spread',
+            el('h2', {}, 'Daily goal'),
+            el('a', { href: '#/planner', 'aria-label': 'Edit daily goal' }, navIcon('session')),
+          ),
+          box(
+            'goalBody',
+            ring,
+            box(
+              '',
+              el('strong', {}, String(todayMinutes)),
+              el('span', {}, ' / ' + goal + ' min'),
+              el('small', {}, todayMinutes >= goal ? 'Goal reached' : 'Study time today'),
+            ),
+          ),
+          box('days', week),
+        ),
       ),
-      box('grid', domainPanel('Reading and Writing'), domainPanel('Math')),
       box(
-        'card',
-        el('h3', {}, 'Official score journal'),
-        score
-          ? el('p', {}, score.date + ' · ' + (score.rw + score.math) + ' total')
-          : el('p', {}, 'Add a Bluebook result to track official practice scores.'),
-        btn('Open journal', () => go('analytics')),
+        'quickStats',
+        stat('bank', 'Question bank', bank.length.toLocaleString('en'), 'bank', 'blue'),
+        stat('solved', 'Attempted', seen.size.toLocaleString('en'), 'analytics', 'green'),
+        stat(
+          'diagnostic',
+          'Accuracy',
+          overall.n ? Math.round((overall.correct * 100) / overall.n) + '%' : '—',
+          'analytics',
+          'violet',
+        ),
+        stat('errors', 'Due for review', due.length, 'errors', 'orange'),
+      ),
+      box(
+        'spread sectionHeading',
+        el('h2', {}, 'Practice by section'),
+        el('a', { href: '#/analytics' }, 'View analytics', navIcon('arrow')),
+      ),
+      box(
+        'grid subjects',
+        sectionCard('Reading and Writing', 'book', 'blue'),
+        sectionCard('Math', 'math', 'violet'),
+      ),
+      el(
+        'a',
+        { class: 'card journal spread', href: '#/analytics' },
+        box('bar', navIcon('analytics'), el('strong', {}, 'Official score journal')),
+        box(
+          'bar',
+          score ? score.date + ' · ' + (score.rw + score.math) + ' total' : 'Add a score',
+          navIcon('arrow'),
+        ),
       ),
     );
   }
@@ -116,58 +220,76 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
           true,
         ),
       );
-    for (const e of errors) {
-      const q = e.question,
-        history = attempts.filter((a) => a.questionId === q.id && a.questionVersion === q.version);
-      const note = el('textarea', { maxlength: 1500 }, e.note),
-        cause = select(categories, e.category);
-      const next = bank.find((x) => x.skill === q.skill && !attempts.some((a) => a.questionId === x.id));
-      root.append(
-        box(
-          'card stack',
-          box('spread', el('small', {}, q.skill), el('span', { class: 'pill' }, 'Due ' + e.due)),
-          el('h3', {}, q.stem),
-          ...images(q),
-          q.passage ? el('p', {}, q.passage) : null,
-          workedSolution(q, settings.language),
-          el(
-            'details',
-            {},
-            el('summary', {}, 'Attempt history (' + history.length + ')'),
-            history.map((a) =>
-              el(
-                'p',
-                {},
-                day(a.attemptedAt) +
-                  ' · ' +
-                  (a.response || 'Skipped') +
-                  ' · ' +
-                  (a.isCorrect ? 'Correct' : 'Incorrect') +
-                  (a.hintsUsed ? ' · assisted' : '') +
-                  (a.confidence === 3 && !a.isCorrect ? ' · high confidence' : ''),
+    const histories = new Map(),
+      fresh = new Map();
+    const seen = new Set(attempts.map((a) => a.questionId));
+    for (const a of attempts) {
+      const id = key(a.question);
+      if (!histories.has(id)) histories.set(id, []);
+      histories.get(id).push(a);
+    }
+    for (const q of bank) if (!seen.has(q.id) && !fresh.has(q.skill)) fresh.set(q.skill, q);
+    const pageSize = 10;
+    let offset = 0;
+    const more = btn('Show more reviews', appendReviews);
+    function appendReviews() {
+      more.remove();
+      for (const e of errors.slice(offset, offset + pageSize)) {
+        const q = e.question,
+          history = histories.get(key(q)) || [];
+        const note = el('textarea', { maxlength: 1500 }, e.note),
+          cause = select(categories, e.category);
+        const next = fresh.get(q.skill);
+        root.append(
+          box(
+            'card stack',
+            box('spread', el('small', {}, q.skill), el('span', { class: 'pill' }, 'Due ' + e.due)),
+            el('h3', {}, q.stem),
+            ...images(q),
+            q.passage ? el('p', {}, q.passage) : null,
+            workedSolution(q, settings.language),
+            el(
+              'details',
+              {},
+              el('summary', {}, 'Attempt history (' + history.length + ')'),
+              history.map((a) =>
+                el(
+                  'p',
+                  {},
+                  day(a.attemptedAt) +
+                    ' · ' +
+                    (a.response || 'Skipped') +
+                    ' · ' +
+                    (a.isCorrect ? 'Correct' : 'Incorrect') +
+                    (a.hintsUsed ? ' · assisted' : '') +
+                    (a.confidence === 3 && !a.isCorrect ? ' · high confidence' : ''),
+                ),
               ),
             ),
+            label('Cause', cause),
+            label('Your note', note),
+            box(
+              'bar',
+              btn('Save note', async () => {
+                await save((d) => {
+                  const row = d.errors[q.id + '@' + q.version];
+                  row.note = note.value;
+                  row.category = cause.value;
+                }, false);
+                toast('Note saved.');
+              }),
+              btn('Practice again', () => start([q], 'review')),
+              next
+                ? btn('Try similar', () => start([next], 'practice'))
+                : el('small', {}, 'No unseen question for this skill.'),
+            ),
           ),
-          label('Cause', cause),
-          label('Your note', note),
-          box(
-            'bar',
-            btn('Save note', async () => {
-              await save((d) => {
-                const row = d.errors[q.id + '@' + q.version];
-                row.note = note.value;
-                row.category = cause.value;
-              });
-              toast('Note saved.');
-            }),
-            btn('Practice again', () => start([q], 'review')),
-            next
-              ? btn('Try similar', () => start([next], 'practice'))
-              : el('small', {}, 'No unseen question for this skill.'),
-          ),
-        ),
-      );
+        );
+      }
+      offset += pageSize;
+      if (offset < errors.length) root.append(more);
     }
+    appendReviews();
     return root;
   }
   if (route === 'analytics') {
@@ -318,7 +440,8 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
                     return;
                   }
                   const skill = new URLSearchParams(path.split('?')[1]).get('skill');
-                  const fresh = bank.filter((q) => !attempts.some((a) => a.questionId === q.id));
+                  const seen = new Set(attempts.map((a) => a.questionId));
+                  const fresh = bank.filter((q) => !seen.has(q.id));
                   const pool = skill ? fresh.filter((q) => q.skill === skill) : fresh;
                   start((pool.length ? pool : bank).slice(0, limit), 'practice');
                 },

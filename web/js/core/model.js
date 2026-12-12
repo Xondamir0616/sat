@@ -212,9 +212,8 @@ export function recommend(state, bank, now) {
   const unseen = bank.filter((q) => !seen.has(q.id));
   if (!unseen.length)
     return ['Revisit your work', 'You have attempted every question in this bank.', 'bank'];
-  const missed = state.attempts.findLast(
-    (a) => !a.isCorrect && unseen.some((q) => q.skill === a.question.skill),
-  );
+  const skills = new Set(unseen.map((q) => q.skill));
+  const missed = state.attempts.findLast((a) => !a.isCorrect && skills.has(a.question.skill));
   return missed
     ? [
         'Practice a skill',

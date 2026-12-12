@@ -3,7 +3,7 @@ import { openStore } from './core/db.js';
 import { currentBank, validatePack, makeSession, record } from './core/model.js';
 import { finishModule, reserved } from './core/exam.js';
 import { navIcon } from './core/nav-icons.js';
-import { el } from './core/ui.js';
+import { el, box } from './core/ui.js';
 const main = document.querySelector('main'),
   warning = document.querySelector('#warning');
 const pages = {
@@ -22,14 +22,20 @@ const pages = {
 const groups = [
   ['Workspace', ['dashboard', 'planner', 'analytics']],
   ['Training', ['trainer', 'bank', 'diagnostic', 'session', 'errors', 'exam']],
-  ['Library', ['imports']],
-  ['Preferences', ['settings']],
+  ['Manage', ['imports', 'settings']],
 ];
 const nav = document.querySelector('nav');
 for (const [name, ids] of groups) {
   nav.append(el('div', { class: 'navgroup' }, name));
   for (const id of ids)
-    nav.append(el('a', { href: '#/' + id }, navIcon(id === 'imports' ? 'bank' : id), pages[id]));
+    nav.append(
+      el(
+        'a',
+        { href: '#/' + id, title: pages[id], 'aria-label': pages[id] },
+        navIcon(id),
+        el('span', {}, pages[id]),
+      ),
+    );
 }
 let catalogCache;
 async function libraryBank() {
@@ -143,8 +149,9 @@ async function render() {
                 : './views/workspace.js'
   );
   if (ticket !== renderId) return;
-  const all = [...builtin, ...(await libraryBank()), ...state.imported],
-    bank = currentBank(all).filter((q) => !reserved(q));
+  const needsBank = route !== 'session' && route !== 'imports' && !(route === 'exam' && state.exam);
+  const all = needsBank ? [...builtin, ...(await libraryBank()), ...state.imported] : [],
+    bank = needsBank ? currentBank(all).filter((q) => !reserved(q)) : [];
   if (ticket !== renderId) return;
   const view = module.view({
     route,
@@ -169,14 +176,40 @@ async function render() {
     ['examMode', route === 'exam'],
   ])
     document.getElementById(id).setAttribute('aria-pressed', String(active));
+  main.dataset.route = route;
+  const position =
+    route === 'session' && state.session
+      ? [state.session.id, state.session.index, state.session.done].join('/')
+      : '';
+  if (position && main.dataset.position && main.dataset.position !== position) window.scrollTo(0, 0);
+  main.dataset.position = position;
   main.replaceChildren(view);
+  const target = document.querySelector('#target');
+  const date = new Date(state.settings.target + 'T12:00:00');
+  const remaining = Math.round((date - new Date().setHours(12, 0, 0, 0)) / 86400000);
+  const dateText = date.toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' });
+  target.title = 'Test date · ' + dateText;
+  target.setAttribute('aria-label', target.title);
+  target.replaceChildren(
+    navIcon('flag'),
+    box(
+      '',
+      el(
+        'strong',
+        {},
+        remaining > 0 ? remaining + ' days to SAT' : remaining === 0 ? 'Test day' : 'Set a new date',
+      ),
+      el('small', {}, dateText),
+    ),
+  );
   document.querySelector('#crumb').textContent = pages[route];
   nav.querySelectorAll('a').forEach((a) => {
     if (a.hash === '#/' + route) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
-  document.body.classList.remove('open');
-  if (route !== 'session') document.body.removeAttribute('data-focus');
+  closeMenu();
+  if (route !== 'session' || !state.session || state.session.done)
+    document.body.removeAttribute('data-focus');
   document.title = pages[route] + ' · SAT Training Lab';
 }
 const dialog = document.querySelector('#palette'),
@@ -207,7 +240,47 @@ document.addEventListener('keydown', (e) => {
     palette();
   }
 });
-document.querySelector('#menu').onclick = () => document.body.classList.toggle('open');
+const mobile = matchMedia('(max-width: 800px)');
+const menu = document.querySelector('#menu');
+menu.append(navIcon('panel'));
+function closeMenu() {
+  document.body.classList.remove('open');
+  menu.setAttribute(
+    'aria-expanded',
+    String(!mobile.matches && !document.body.classList.contains('compact')),
+  );
+}
+mobile.addEventListener('change', closeMenu);
+menu.onclick = () => {
+  document.body.classList.toggle(mobile.matches ? 'open' : 'compact');
+  menu.setAttribute(
+    'aria-expanded',
+    String(
+      mobile.matches
+        ? document.body.classList.contains('open')
+        : !document.body.classList.contains('compact'),
+    ),
+  );
+};
+document.addEventListener('click', (e) => {
+  if (mobile.matches && !e.target.closest('aside, #menu')) closeMenu();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.body.classList.contains('open')) {
+    closeMenu();
+    menu.focus();
+  }
+});
+document.querySelector('#search').prepend(navIcon('search'));
+document.querySelector('#studyMode').prepend(navIcon('book'));
+document.querySelector('#examMode').prepend(navIcon('exam'));
+const appearance = document.querySelector('#appearance');
+appearance.append(navIcon('moon'), navIcon('sun'));
+appearance.onclick = () => {
+  window.__satTheme.set(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+  const control = main.querySelector('[aria-label="Color palette"]');
+  if (control) control.value = window.__satTheme.get();
+};
 document.querySelector('.skip').onclick = (e) => {
   e.preventDefault();
   main.focus();
