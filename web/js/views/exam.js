@@ -5,6 +5,9 @@ import {
   sections,
   sizes,
   createExam,
+  mathBaselineReadiness,
+  mathBaselineBlueprint,
+  startExam,
   formPools,
   canRunFull,
   finishModule,
@@ -13,6 +16,7 @@ import {
 } from '../core/exam.js';
 import { mathTools } from '../core/math-tools.js';
 import { grade } from '../core/model.js';
+import { workedSolution } from './practice-feedback.js';
 
 function fullscreen() {
   if (!document.fullscreenElement && document.documentElement.requestFullscreen)
@@ -79,20 +83,34 @@ export function view({ state, all, bank, save, go, signal, render }) {
       );
       for (const branches of plan.plans)
         for (let i = 0; i < branches.length; i++) branches[i] = await hydrate(branches[i]);
-      plan.modules[0].questions = plan.plans[0][0];
+      startExam(plan, Date.now());
       await save((d) => {
         if (d.exam && d.exam.phase !== 'results')
           throw Error('An exam is already running. Reload to resume.');
-        if (kind === 'full' && d.attempts.length !== state.attempts.length)
+        if (['full', 'math-baseline'].includes(kind) && d.attempts.length !== state.attempts.length)
           throw Error('Exposure history changed. Reload to start.');
         d.exam = plan;
       });
     }
     const full = btn('Start full exam', () => begin('full'));
     full.disabled = !ready;
+    const coverage = mathBaselineReadiness(all, state.attempts);
+    const baseline = btn('Start Math baseline', () => begin('math-baseline'), true);
+    baseline.disabled = coverage.some((r) => r.available < r.required);
     return box(
       'stack',
       title('Exam mode', 'Choose a section and work through it under exam conditions.'),
+      box(
+        'card stack',
+        el('h2', {}, 'Math section baseline'),
+        el('p', {}, 'Two mixed modules: 22 questions and 35 minutes each. All four Math domains, no repeats within the section. This local practice is not adaptive and does not give a 200–800 score.'),
+        el('p', {}, baseline.disabled
+          ? 'Import more Math questions to meet the coverage below. For now, use a shorter timed module.'
+          : 'Unseen questions come first; previously seen questions are used only where needed.'),
+        el('ul', {}, ...coverage.map((r) => el('li', {}, r.domain + ': ' + r.available + ' available · ' + r.required + ' needed · ' + r.unseen + ' unseen'))),
+        baseline,
+        el('a', { href: 'https://satsuite.collegeboard.org/practice/practice-tests/bluebook', target: '_blank', rel: 'noopener noreferrer' }, 'Use official Bluebook practice for an adaptive test and a scaled practice score.'),
+      ),
       box(
         'examGrid',
         box(
@@ -143,6 +161,8 @@ export function view({ state, all, bank, save, go, signal, render }) {
     const items = exam.modules.flatMap((m) =>
       m.questions.map((q, i) => ({ q, response: m.answers[i] || '', flag: m.flags[i] })),
     );
+    const summary = (rows) => rows.filter((x) => grade(x.q, x.response)).length + '/' + rows.length;
+    const baseline = exam.kind === 'math-baseline';
     return box(
       'stack',
       title(
@@ -152,6 +172,16 @@ export function view({ state, all, bank, save, go, signal, render }) {
           items.length +
           ' questions.',
       ),
+      ...(baseline ? [box(
+        'card stack',
+        el('h2', {}, 'Math baseline breakdown'),
+        el('p', {}, 'Raw accuracy across all 44 questions, not an official SAT score. Previously seen questions in this run: ' + exam.reused + '.'),
+        el('ul', {},
+          ...exam.modules.map((m, i) => el('li', {}, 'Module ' + (i + 1) + ': ' + summary(m.questions.map((q, n) => ({ q, response: m.answers[n] || '' }))))),
+          ...mathBaselineBlueprint.map(([domain]) =>
+            el('li', {}, domain + ': ' + summary(items.filter((v) => v.q.domain === domain)))),
+        ),
+      )] : []),
       box(
         'bar',
         btn(
@@ -191,13 +221,7 @@ export function view({ state, all, bank, save, go, signal, render }) {
               ' · Key: ' +
               (q.correctOptionId || q.acceptedResponses.join(', ')),
           ),
-          el(
-            'p',
-            {},
-            q.explanation[state.settings.language] ||
-              q.explanation.en ||
-              'The source has no explanation.',
-          ),
+          workedSolution(q, state.settings.language),
         ),
       ),
     );

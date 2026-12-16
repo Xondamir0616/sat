@@ -2,17 +2,20 @@ import { request } from '../core/library.js';
 import { categories, key } from '../core/model.js';
 import { readingRationale, responseFeedback } from '../core/coaching.js';
 import { el, box, label, select } from '../core/ui.js';
+import { mathGuide } from './math-guide.js';
 
 export function workedSolution(q, lang) {
-  const explanation = q.explanation[lang] || q.explanation.en;
+  const explanation = q.explanation?.[lang] || q.explanation?.en;
+  const guide = mathGuide(q, lang, true);
   const pdf = 'sourceKind' in q ? q.sourceKind === 'pdf' : !/\.json$/i.test(q.provenance?.author || '');
   if (!pdf || !q.collection || !q.sourcePages?.length)
-    return el('p', {}, explanation || 'The source has no explanation.');
+    return box('stack', el('p', {}, explanation || 'The source has no explanation.'), guide);
   const sourceNote = readingRationale(q, q.correctOptionId);
   return box(
     'stack',
     sourceNote ? el('p', { class: 'reading' }, sourceNote) : null,
     originalSolution(q),
+    guide,
     explanation
       ? el('details', {}, el('summary', {}, 'Read extracted solution text'), el('p', {}, explanation))
       : null,

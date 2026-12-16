@@ -8,6 +8,27 @@ export const reserved = (q) =>
   Array.isArray(q.tags) &&
   q.tags.some((t) => labels.includes(t.replace(/^exam-/, '')) && t.startsWith('exam-'));
 
+export const mathBaselineBlueprint = [
+  ['Algebra', 8, 7],
+  ['Advanced Math', 7, 8],
+  ['Problem-Solving and Data Analysis', 4, 3],
+  ['Geometry and Trigonometry', 3, 4],
+];
+
+export function mathBaselineReadiness(bank, attempts) {
+  const seen = new Set(attempts.map((a) => a.questionId));
+  const pool = currentBank(bank).filter((q) => q.section === 'Math' && !reserved(q));
+  return mathBaselineBlueprint.map(([domain, first, second]) => {
+    const questions = pool.filter((q) => q.domain === domain);
+    return {
+      domain,
+      required: first + second,
+      available: questions.length,
+      unseen: questions.filter((q) => !seen.has(q.id)).length,
+    };
+  });
+}
+
 export function formPools(bank, attempts) {
   bank = currentBank(bank);
   const seen = new Set(attempts.map((a) => a.questionId));
@@ -38,13 +59,34 @@ function shuffled(items, random) {
 }
 export function createExam(bank, attempts, { kind, section, count }, id, now, random = Math.random) {
   bank = currentBank(bank);
-  let plans;
+  let plans, reused = 0;
   if (kind === 'full') {
     const pools = formPools(bank, attempts);
     if (!canRunFull(pools)) throw Error('The reviewed exam pools are incomplete.');
     plans = pools.map((branches, s) =>
       branches.map((items) => shuffled(items, random).slice(0, sizes[s])),
     );
+  } else if (kind === 'math-baseline') {
+    const requirements = mathBaselineReadiness(bank, attempts);
+    if (requirements.some((r) => r.available < r.required))
+      throw Error('Not enough distinct Math questions by domain for two mixed modules.');
+    const seen = new Set(attempts.map((a) => a.questionId));
+    const pool = bank.filter((q) => q.section === 'Math' && !reserved(q));
+    const modules = [[], []];
+    for (const [domain, first, second] of mathBaselineBlueprint) {
+      const candidates = shuffled(pool.filter((q) => q.domain === domain), random)
+        .sort((a, b) => Number(seen.has(a.id)) - Number(seen.has(b.id)))
+        .slice(0, first + second);
+      candidates.forEach((q, i) => {
+        const paired = 2 * Math.min(first, second);
+        modules[i < paired ? i % 2 : first > second ? 0 : 1].push(q);
+        if (seen.has(q.id)) reused++;
+      });
+    }
+    const rating = { easy: 1, medium: 2, hard: 3 };
+    plans = [modules.map((items) =>
+      shuffled(items, random).sort((a, b) => rating[a.difficulty] - rating[b.difficulty]),
+    )];
   } else if (kind === 'rehearsal') {
     const seen = new Set(attempts.map((a) => a.questionId));
     plans = sections.map((sectionName) => {
@@ -71,15 +113,21 @@ export function createExam(bank, attempts, { kind, section, count }, id, now, ra
   const exam = {
     id,
     kind,
-    section: kind === 'module' ? section : 0,
+    section: kind === 'math-baseline' ? 1 : kind === 'module' ? section : 0,
     plans,
     modules: [],
     phase: 'running',
     breakUntil: null,
+    ...(kind === 'math-baseline' ? { reused: reused } : {}),
   };
-  beginModule(exam, plans[0][0], now);
+  startExam(exam, now);
   return exam;
 }
+export function startExam(exam, now) {
+  exam.modules = [];
+  beginModule(exam, exam.plans[0][0], now);
+}
+
 function beginModule(exam, questions, now) {
   const module = makeSession(questions, 'exam', exam.id + '-' + exam.modules.length, now);
   module.flags = {};
@@ -95,7 +143,8 @@ export function finishModule(state, now) {
   const module = exam.modules.at(-1);
   module.done = true;
   module.finished = Math.min(now, module.deadline);
-  if (exam.kind !== 'module' && exam.modules.length < 4) {
+  const moduleCount = exam.kind === 'math-baseline' ? 2 : exam.kind === 'module' ? 1 : 4;
+  if (exam.modules.length < moduleCount) {
     if (exam.modules.length === 2) {
       exam.phase = 'break';
       exam.breakUntil = module.finished + 600000;
@@ -111,6 +160,10 @@ export function continueExam(exam, now) {
     exam.section = 1;
     beginModule(exam, exam.plans[1][0], now);
   } else if (exam.phase === 'between') {
+    if (exam.kind === 'math-baseline') {
+      beginModule(exam, exam.plans[0][1], now);
+      return;
+    }
     const first = exam.modules.at(-1);
     const correct = first.questions.filter((q, i) => grade(q, first.answers[i] || '')).length;
     const branch = correct / first.questions.length >= 0.65 ? 2 : 1;

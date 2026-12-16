@@ -124,25 +124,33 @@ export function validateBackup(data, taxonomy, base) {
     check(
       obj(e) &&
         typeof e.id === 'string' &&
-        ['module', 'full', 'rehearsal'].includes(e.kind) &&
+        ['module', 'full', 'rehearsal', 'math-baseline'].includes(e.kind) &&
         [0, 1].includes(e.section) &&
         ['running', 'between', 'break', 'results'].includes(e.phase),
     );
     check(
       list(e.modules) &&
         e.modules.length >= 1 &&
-        e.modules.length <= 4 &&
+        e.modules.length <= (e.kind === 'math-baseline' ? 2 : 4) &&
         list(e.plans) &&
-        e.plans.length === (e.kind === 'module' ? 1 : 2),
+        e.plans.length === (['module', 'math-baseline'].includes(e.kind) ? 1 : 2),
     );
     e.plans.forEach((branches, section) => {
-      check(list(branches) && branches.length === (e.kind === 'module' ? 1 : 3));
+      check(list(branches) && branches.length === (e.kind === 'module' ? 1 : e.kind === 'math-baseline' ? 2 : 3));
       branches.forEach((qs) => {
         check(list(qs) && qs.length > 0 && qs.length <= 27);
+        if (e.kind === 'math-baseline') check(qs.length === 22);
         if (e.kind === 'full') check(qs.length === [27, 22][section]);
         qs.forEach(snapshot);
       });
     });
+    if (e.kind === 'math-baseline') {
+      check(e.section === 1 && e.phase !== 'break');
+      check(Number.isInteger(e.reused) && e.reused >= 0 && e.reused <= 44);
+      check(new Set(e.plans[0].flat().map((q) => q.id)).size === 44);
+      check(e.modules.every((m, i) => m.questions?.length === 22 &&
+        m.questions.every((q, n) => q.id === e.plans[0][i][n].id)));
+    }
     e.modules.forEach((m) => {
       check(
         obj(m) &&

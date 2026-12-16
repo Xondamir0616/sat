@@ -1,4 +1,5 @@
 import { el, box, btn, title, label } from '../core/ui.js';
+import { mathGuide } from './math-guide.js';
 
 export function view({ bank, state, params, start, lessons }) {
   const available = [...new Set(bank.map((q) => q.skill))].sort(
@@ -55,9 +56,9 @@ export function view({ bank, state, params, start, lessons }) {
     el('span', { class: 'eyebrow' }, pool[0].domain),
     el('h2', {}, skill),
     method ? el('p', { class: 'method' }, method) : null,
-    example
+    mathGuide(pool[0], state.settings.language) || (example
       ? box('worked', el('h3', {}, 'Worked example'), el('p', { class: 'reading' }, example))
-      : null,
+      : null),
     box(
       'lessonActions',
       label('Set size', size),

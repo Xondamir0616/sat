@@ -45,3 +45,9 @@ A clean Chromium profile opened the published collection. Its difficulty filters
 On 11 December 2026 the importer processed a private 1,005-page Reading and Writing export on Linux. All 938 question IDs were published with a source image, four selectable options and an answer key. A separate check compared every option and key against the PDF text in source order. The collection contained 306 Information and Ideas, 237 Craft and Structure, 192 Expression of Ideas and 203 Standard English Conventions questions. Seven keys began on a continuation page.
 
 A clean Chromium profile completed an eight-question diagnostic covering all four domains. Practice checks covered paired passages, underlining, student notes, a data graphic and a solution on the following page. The original-question dialog and grading were also exercised at a 390-pixel viewport. Four question crops were compared with full-page renders to check that the options were visible and the key fell outside the crop. The regression suite uses synthetic questions.
+
+## Math baseline and explanations
+
+`bash launch.sh test` checks the two-module domain blueprint, unique question IDs, timers, one-time grading, backup restore, and all 19 Math guides in both languages.
+
+The clean-profile `python tests/exam_browser.py` scenario uses the built-in bank, completes both Math baseline modules, reloads between them, and checks raw results by domain. It also exercises the post-exam hint without revealing the guide solution, the Russian worked example in Skill Trainer, and the existing single-module, rehearsal and PDF-authoring flows. Set `CHROMIUM_PATH` if Chromium is installed outside PATH. Tasks and solutions added for the baseline are original editorial drafts; the checks do not establish equivalence to official SAT item difficulty or scores.

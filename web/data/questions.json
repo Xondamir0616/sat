@@ -3191,6 +3191,1196 @@
       "acceptedResponses": [
         "90"
       ]
-    }
+    },
+      {
+        "id": "baseline-math-01",
+        "version": 1,
+        "section": "Math",
+        "domain": "Algebra",
+        "skill": "Linear equations in one variable",
+        "difficulty": "easy",
+        "type": "mcq",
+        "passage": "",
+        "stem": "A library had 27 reserved desks. After some cancellations, 18 were still reserved. How many reservations were canceled?",
+        "explanation": {
+          "en": "27 − 18 = 9 reservations.",
+          "ru": "Из 27 вычитаем 18: отменено 9 бронирований."
+        },
+        "hints": [
+          "Subtract the number that remained."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "8"
+          },
+          {
+            "id": "B",
+            "text": "18"
+          },
+          {
+            "id": "C",
+            "text": "45"
+          },
+          {
+            "id": "D",
+            "text": "9"
+          }
+        ],
+        "correctOptionId": "D"
+      },
+      {
+        "id": "baseline-math-02",
+        "version": 1,
+        "section": "Math",
+        "domain": "Algebra",
+        "skill": "Linear equations in one variable",
+        "difficulty": "medium",
+        "type": "spr",
+        "passage": "",
+        "stem": "A water tank held 94 liters before draining at a constant 6 liters per minute. After how many minutes did it hold 40 liters?",
+        "explanation": {
+          "en": "94 − 6t = 40, so 6t = 54 and t = 9.",
+          "ru": "94 − 6t = 40, значит 6t = 54 и t = 9."
+        },
+        "hints": [
+          "Write the amount remaining after t minutes."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "acceptedResponses": [
+          "9"
+        ]
+      },
+      {
+        "id": "baseline-math-03",
+        "version": 1,
+        "section": "Math",
+        "domain": "Algebra",
+        "skill": "Linear equations in one variable",
+        "difficulty": "hard",
+        "type": "mcq",
+        "passage": "",
+        "stem": "For what value of k does 3(2x − 5) + k = 6x + 4 have infinitely many solutions?",
+        "explanation": {
+          "en": "Both sides have coefficient 6 on x. Their constants must match: −15 + k = 4, so k = 19.",
+          "ru": "Коэффициент при x уже равен 6 в обеих частях. Приравняй константы: −15 + k = 4, откуда k = 19."
+        },
+        "hints": [
+          "Compare the constant terms after distributing."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "-19"
+          },
+          {
+            "id": "B",
+            "text": "19"
+          },
+          {
+            "id": "C",
+            "text": "-11"
+          },
+          {
+            "id": "D",
+            "text": "11"
+          }
+        ],
+        "correctOptionId": "B"
+      },
+      {
+        "id": "baseline-math-04",
+        "version": 1,
+        "section": "Math",
+        "domain": "Algebra",
+        "skill": "Linear functions",
+        "difficulty": "easy",
+        "type": "mcq",
+        "passage": "",
+        "stem": "A linear function has f(1) = 7 and f(4) = 16. What is its slope?",
+        "explanation": {
+          "en": "(16 − 7)/(4 − 1) = 9/3 = 3.",
+          "ru": "Изменение значения делим на изменение аргумента: 9/3 = 3."
+        },
+        "hints": [
+          "Find rise divided by run."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "3"
+          },
+          {
+            "id": "B",
+            "text": "1/3"
+          },
+          {
+            "id": "C",
+            "text": "4"
+          },
+          {
+            "id": "D",
+            "text": "9"
+          }
+        ],
+        "correctOptionId": "A"
+      },
+      {
+        "id": "baseline-math-05",
+        "version": 1,
+        "section": "Math",
+        "domain": "Algebra",
+        "skill": "Linear functions",
+        "difficulty": "hard",
+        "type": "spr",
+        "passage": "",
+        "stem": "A linear function f satisfies f(2a) − f(−a) = 15 for a nonzero constant a. What is f(5a) − f(a)?",
+        "explanation": {
+          "en": "The slope is 15/(3a) = 5/a. The second difference is (5/a)(4a) = 20.",
+          "ru": "Наклон равен 15/(3a) = 5/a. Второй прирост равен (5/a)·4a = 20."
+        },
+        "hints": [
+          "Find the change in input for each difference."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "acceptedResponses": [
+          "20"
+        ]
+      },
+      {
+        "id": "baseline-math-06",
+        "version": 1,
+        "section": "Math",
+        "domain": "Algebra",
+        "skill": "Linear inequalities in one or two variables",
+        "difficulty": "medium",
+        "type": "mcq",
+        "passage": "",
+        "stem": "To rent a room, a group will pay $18 plus $7 per attendee. The total budget is $100. What is the greatest possible number of attendees?",
+        "explanation": {
+          "en": "7n + 18 ≤ 100 gives n ≤ 82/7. The largest integer below that bound is 11.",
+          "ru": "Из 7n + 18 ≤ 100 получаем n ≤ 82/7. Наибольшее допустимое целое — 11."
+        },
+        "hints": [
+          "Translate the budget into an inequality and keep n an integer."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "10"
+          },
+          {
+            "id": "B",
+            "text": "12"
+          },
+          {
+            "id": "C",
+            "text": "11"
+          },
+          {
+            "id": "D",
+            "text": "14"
+          }
+        ],
+        "correctOptionId": "C"
+      },
+      {
+        "id": "baseline-math-07",
+        "version": 1,
+        "section": "Math",
+        "domain": "Algebra",
+        "skill": "Linear inequalities in one or two variables",
+        "difficulty": "hard",
+        "type": "spr",
+        "passage": "",
+        "stem": "How many integers x satisfy both −3(x − 2) > 9 and 2x + 9 ≥ 0?",
+        "explanation": {
+          "en": "The first gives x < −1; the second gives x ≥ −4.5. The integers are −4, −3, and −2.",
+          "ru": "Первое даёт x < −1, второе x ≥ −4,5. Подходят −4, −3 и −2."
+        },
+        "hints": [
+          "When dividing by a negative number, reverse the inequality."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "acceptedResponses": [
+          "3"
+        ]
+      },
+      {
+        "id": "baseline-math-08",
+        "version": 1,
+        "section": "Math",
+        "domain": "Algebra",
+        "skill": "Linear equations in two variables",
+        "difficulty": "easy",
+        "type": "mcq",
+        "passage": "",
+        "stem": "For a line given by 4x + y = 12, what is the y-coordinate when x = 2?",
+        "explanation": {
+          "en": "Substitute x = 2: 8 + y = 12, so y = 4.",
+          "ru": "Подставляем x = 2: 8 + y = 12, значит y = 4."
+        },
+        "hints": [
+          "Replace x with the given value."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "4"
+          },
+          {
+            "id": "B",
+            "text": "2"
+          },
+          {
+            "id": "C",
+            "text": "8"
+          },
+          {
+            "id": "D",
+            "text": "12"
+          }
+        ],
+        "correctOptionId": "A"
+      },
+      {
+        "id": "baseline-math-09",
+        "version": 1,
+        "section": "Math",
+        "domain": "Algebra",
+        "skill": "Linear equations in two variables",
+        "difficulty": "medium",
+        "type": "mcq",
+        "passage": "",
+        "stem": "A line has x-intercept 6 and y-intercept 9. What is its slope?",
+        "explanation": {
+          "en": "Using (6, 0) and (0, 9), the slope is (0 − 9)/(6 − 0) = −3/2.",
+          "ru": "По точкам (6; 0) и (0; 9) наклон равен (0 − 9)/(6 − 0) = −3/2."
+        },
+        "hints": [
+          "Write the two intercepts as ordered pairs."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "-2/3"
+          },
+          {
+            "id": "B",
+            "text": "2/3"
+          },
+          {
+            "id": "C",
+            "text": "3/2"
+          },
+          {
+            "id": "D",
+            "text": "-3/2"
+          }
+        ],
+        "correctOptionId": "D"
+      },
+      {
+        "id": "baseline-math-10",
+        "version": 1,
+        "section": "Math",
+        "domain": "Algebra",
+        "skill": "Systems of two linear equations in two variables",
+        "difficulty": "medium",
+        "type": "spr",
+        "passage": "",
+        "stem": "A stand sold 32 items consisting only of notebooks and pens. It sold six more notebooks than pens. How many pens did it sell?",
+        "explanation": {
+          "en": "If p is pens, the total is p + (p + 6) = 32, giving p = 13.",
+          "ru": "Пусть p — число ручек. Тогда p + (p + 6) = 32, откуда p = 13."
+        },
+        "hints": [
+          "Express the notebook count in terms of the pen count."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "acceptedResponses": [
+          "13"
+        ]
+      },
+      {
+        "id": "baseline-math-11",
+        "version": 1,
+        "section": "Math",
+        "domain": "Algebra",
+        "skill": "Systems of two linear equations in two variables",
+        "difficulty": "hard",
+        "type": "mcq",
+        "passage": "",
+        "stem": "For what value of c do the lines 3x + 2y = 8 and 6x + cy = 5 have no solution as a system?",
+        "explanation": {
+          "en": "Doubling the first gives 6x + 4y = 16. At c = 4, left sides match while the constants 16 and 5 differ.",
+          "ru": "Удвоим первое: 6x + 4y = 16. При c = 4 левые части совпадают, а правые различаются."
+        },
+        "hints": [
+          "Make the x-coefficients match."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "-4"
+          },
+          {
+            "id": "B",
+            "text": "4"
+          },
+          {
+            "id": "C",
+            "text": "2"
+          },
+          {
+            "id": "D",
+            "text": "6"
+          }
+        ],
+        "correctOptionId": "B"
+      },
+      {
+        "id": "baseline-math-12",
+        "version": 1,
+        "section": "Math",
+        "domain": "Advanced Math",
+        "skill": "Nonlinear equations in one variable and systems of equations in two variables",
+        "difficulty": "easy",
+        "type": "mcq",
+        "passage": "",
+        "stem": "What is the positive solution of (x − 1)² = 25?",
+        "explanation": {
+          "en": "x − 1 = ±5, giving x = 6 or −4. Only 6 is positive.",
+          "ru": "x − 1 = ±5, откуда x = 6 или −4. Положительное решение — 6."
+        },
+        "hints": [
+          "Consider both square roots."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "6"
+          },
+          {
+            "id": "B",
+            "text": "-4"
+          },
+          {
+            "id": "C",
+            "text": "4"
+          },
+          {
+            "id": "D",
+            "text": "5"
+          }
+        ],
+        "correctOptionId": "A"
+      },
+      {
+        "id": "baseline-math-13",
+        "version": 1,
+        "section": "Math",
+        "domain": "Advanced Math",
+        "skill": "Nonlinear equations in one variable and systems of equations in two variables",
+        "difficulty": "medium",
+        "type": "spr",
+        "passage": "",
+        "stem": "The graphs y = x² + 1 and y = 3x + 1 intersect at two points. What is the greater x-coordinate?",
+        "explanation": {
+          "en": "Set the expressions equal: x² = 3x, hence x(x − 3) = 0. The x-coordinates are 0 and 3.",
+          "ru": "Приравниваем: x² = 3x, то есть x(x − 3) = 0. Получаем 0 и 3."
+        },
+        "hints": [
+          "Equate the two expressions for y."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "acceptedResponses": [
+          "3"
+        ]
+      },
+      {
+        "id": "baseline-math-14",
+        "version": 1,
+        "section": "Math",
+        "domain": "Advanced Math",
+        "skill": "Nonlinear equations in one variable and systems of equations in two variables",
+        "difficulty": "hard",
+        "type": "mcq",
+        "passage": "",
+        "stem": "What is the only real solution of √(x + 10) = x − 2?",
+        "explanation": {
+          "en": "Squaring gives x² − 5x − 6 = 0, or (x − 6)(x + 1) = 0. The original requires x ≥ 2, so only 6 remains.",
+          "ru": "После возведения в квадрат: (x − 6)(x + 1) = 0. В исходном уравнении x ≥ 2, поэтому остаётся только 6."
+        },
+        "hints": [
+          "Check the sign of the right side before squaring."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "-6"
+          },
+          {
+            "id": "B",
+            "text": "-1"
+          },
+          {
+            "id": "C",
+            "text": "6"
+          },
+          {
+            "id": "D",
+            "text": "2"
+          }
+        ],
+        "correctOptionId": "C"
+      },
+      {
+        "id": "baseline-math-15",
+        "version": 1,
+        "section": "Math",
+        "domain": "Advanced Math",
+        "skill": "Equivalent expressions",
+        "difficulty": "easy",
+        "type": "mcq",
+        "passage": "",
+        "stem": "What is the coefficient of x in the expanded expression (x + 4)(x − 1)?",
+        "explanation": {
+          "en": "The x terms are 4x and −x, which combine to 3x.",
+          "ru": "Линейные члены 4x и −x дают 3x."
+        },
+        "hints": [
+          "Find the two cross terms."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "-4"
+          },
+          {
+            "id": "B",
+            "text": "3"
+          },
+          {
+            "id": "C",
+            "text": "-3"
+          },
+          {
+            "id": "D",
+            "text": "5"
+          }
+        ],
+        "correctOptionId": "B"
+      },
+      {
+        "id": "baseline-math-16",
+        "version": 1,
+        "section": "Math",
+        "domain": "Advanced Math",
+        "skill": "Equivalent expressions",
+        "difficulty": "medium",
+        "type": "spr",
+        "passage": "",
+        "stem": "For x ≠ 3, the expression (x² − 9)/(x − 3) is equivalent to x + c. What is c?",
+        "explanation": {
+          "en": "Factor the numerator as (x − 3)(x + 3), then cancel the nonzero factor x − 3.",
+          "ru": "Числитель равен (x − 3)(x + 3); при x ≠ 3 можно сократить x − 3."
+        },
+        "hints": [
+          "Factor the numerator before canceling."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "acceptedResponses": [
+          "3"
+        ]
+      },
+      {
+        "id": "baseline-math-17",
+        "version": 1,
+        "section": "Math",
+        "domain": "Advanced Math",
+        "skill": "Equivalent expressions",
+        "difficulty": "hard",
+        "type": "mcq",
+        "passage": "",
+        "stem": "For every real x, (2x + p)² − (2x − p)² = 40x. What is p?",
+        "explanation": {
+          "en": "As a difference of squares, the left side is (2p)(4x) = 8px. Thus 8p = 40 and p = 5.",
+          "ru": "По формуле разности квадратов левая часть равна (2p)(4x) = 8px. Значит, 8p = 40 и p = 5."
+        },
+        "hints": [
+          "Use the difference-of-squares formula on the whole expression."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "2"
+          },
+          {
+            "id": "B",
+            "text": "8"
+          },
+          {
+            "id": "C",
+            "text": "10"
+          },
+          {
+            "id": "D",
+            "text": "5"
+          }
+        ],
+        "correctOptionId": "D"
+      },
+      {
+        "id": "baseline-math-18",
+        "version": 1,
+        "section": "Math",
+        "domain": "Advanced Math",
+        "skill": "Nonlinear functions",
+        "difficulty": "easy",
+        "type": "mcq",
+        "passage": "",
+        "stem": "A population is modeled by P(t) = 120(1.08)ᵗ, where t is time in years. What is the initial population?",
+        "explanation": {
+          "en": "At t = 0, the exponential factor is 1, so P(0) = 120.",
+          "ru": "При t = 0 степенной множитель равен 1, поэтому P(0) = 120."
+        },
+        "hints": [
+          "What value of t describes the start?"
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "8"
+          },
+          {
+            "id": "B",
+            "text": "108"
+          },
+          {
+            "id": "C",
+            "text": "120"
+          },
+          {
+            "id": "D",
+            "text": "128"
+          }
+        ],
+        "correctOptionId": "C"
+      },
+      {
+        "id": "baseline-math-19",
+        "version": 1,
+        "section": "Math",
+        "domain": "Advanced Math",
+        "skill": "Nonlinear functions",
+        "difficulty": "medium",
+        "type": "mcq",
+        "passage": "",
+        "stem": "What is the minimum value of f(x) = 2(x − 3)² − 7?",
+        "explanation": {
+          "en": "The square is nonnegative and equals 0 at x = 3. Therefore the smallest output is −7.",
+          "ru": "Квадрат неотрицателен и равен нулю при x = 3, поэтому минимальное значение равно −7."
+        },
+        "hints": [
+          "Ask for the output at the vertex, not its x-coordinate."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "-3"
+          },
+          {
+            "id": "B",
+            "text": "-7"
+          },
+          {
+            "id": "C",
+            "text": "2"
+          },
+          {
+            "id": "D",
+            "text": "3"
+          }
+        ],
+        "correctOptionId": "B"
+      },
+      {
+        "id": "baseline-math-20",
+        "version": 1,
+        "section": "Math",
+        "domain": "Advanced Math",
+        "skill": "Nonlinear functions",
+        "difficulty": "hard",
+        "type": "spr",
+        "passage": "",
+        "stem": "The function g(x) = ax² + bx + 10 has zeros at x = −2 and x = 5. What is a?",
+        "explanation": {
+          "en": "Write g(x) = a(x + 2)(x − 5). At x = 0 this gives −10a = 10, so a = −1.",
+          "ru": "Записываем g(x) = a(x + 2)(x − 5). При x = 0 имеем −10a = 10, откуда a = −1."
+        },
+        "hints": [
+          "Use the zeros to write a factored form."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "acceptedResponses": [
+          "-1"
+        ]
+      },
+      {
+        "id": "baseline-math-21",
+        "version": 1,
+        "section": "Math",
+        "domain": "Advanced Math",
+        "skill": "Nonlinear functions",
+        "difficulty": "hard",
+        "type": "mcq",
+        "passage": "",
+        "stem": "The positive-valued function h(x) = A·bˣ has h(1) = 12 and h(3) = 27, with b > 0. What is h(2)?",
+        "explanation": {
+          "en": "The ratio 27/12 = 9/4 equals b². So b = 3/2 and h(2) = 12·3/2 = 18.",
+          "ru": "Отношение 27/12 = 9/4 равно b². Значит b = 3/2 и h(2) = 12·3/2 = 18."
+        },
+        "hints": [
+          "A two-unit change multiplies the output by b twice."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "15"
+          },
+          {
+            "id": "B",
+            "text": "19.5"
+          },
+          {
+            "id": "C",
+            "text": "22.5"
+          },
+          {
+            "id": "D",
+            "text": "18"
+          }
+        ],
+        "correctOptionId": "D"
+      },
+      {
+        "id": "baseline-math-22",
+        "version": 1,
+        "section": "Math",
+        "domain": "Problem-Solving and Data Analysis",
+        "skill": "Percentages",
+        "difficulty": "easy",
+        "type": "mcq",
+        "passage": "",
+        "stem": "A coat originally cost $80. Its price was reduced by 15%. What is the sale price, in dollars?",
+        "explanation": {
+          "en": "The coat costs 85% of the original price: 0.85·80 = 68.",
+          "ru": "Платим 85% первоначальной цены: 0,85·80 = 68."
+        },
+        "hints": [
+          "Find what percentage of the price remains."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "12"
+          },
+          {
+            "id": "B",
+            "text": "65"
+          },
+          {
+            "id": "C",
+            "text": "68"
+          },
+          {
+            "id": "D",
+            "text": "92"
+          }
+        ],
+        "correctOptionId": "C"
+      },
+      {
+        "id": "baseline-math-23",
+        "version": 1,
+        "section": "Math",
+        "domain": "Problem-Solving and Data Analysis",
+        "skill": "Probability and conditional probability",
+        "difficulty": "medium",
+        "type": "mcq",
+        "passage": "",
+        "stem": "A survey included 40 students. Of the 16 who walk to school, 6 bring lunch. If one walker is selected at random, what is the probability that this student brings lunch?",
+        "explanation": {
+          "en": "The sample space is the 16 walkers, not all 40 students. The probability is 6/16 = 3/8.",
+          "ru": "Рассматриваем только 16 учеников, которые ходят пешком. Вероятность равна 6/16 = 3/8."
+        },
+        "hints": [
+          "Use the group specified by the condition."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "3/20"
+          },
+          {
+            "id": "B",
+            "text": "3/8"
+          },
+          {
+            "id": "C",
+            "text": "2/5"
+          },
+          {
+            "id": "D",
+            "text": "5/8"
+          }
+        ],
+        "correctOptionId": "B"
+      },
+      {
+        "id": "baseline-math-24",
+        "version": 1,
+        "section": "Math",
+        "domain": "Problem-Solving and Data Analysis",
+        "skill": "Two-variable data: Models and scatterplots",
+        "difficulty": "medium",
+        "type": "spr",
+        "passage": "",
+        "stem": "A linear model predicts that a plant's height, in centimeters, is 11 + 2.4d after d days. According to the model, by how many centimeters does predicted height increase from day 5 to day 10?",
+        "explanation": {
+          "en": "The rate is 2.4 centimeters per day and the time gap is 5 days: 2.4·5 = 12.",
+          "ru": "Скорость 2,4 см в день, разница по времени 5 дней: 2,4·5 = 12."
+        },
+        "hints": [
+          "Use the change in days, not the final day number."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "acceptedResponses": [
+          "12"
+        ]
+      },
+      {
+        "id": "baseline-math-25",
+        "version": 1,
+        "section": "Math",
+        "domain": "Problem-Solving and Data Analysis",
+        "skill": "Inference from sample statistics and margin of error",
+        "difficulty": "hard",
+        "type": "mcq",
+        "passage": "",
+        "stem": "A random sample gives an estimated share of 58% with a margin of error of 5 percentage points. Which percentage is greater than the upper endpoint of the interval formed by adding and subtracting the margin of error?",
+        "explanation": {
+          "en": "The interval is 53% to 63%. The only listed percentage above 63% is 64%.",
+          "ru": "Интервал от 53% до 63%. Из предложенных значений выше 63% только 64%."
+        },
+        "hints": [
+          "Add the margin in percentage points, not as a relative percent."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "53"
+          },
+          {
+            "id": "B",
+            "text": "58"
+          },
+          {
+            "id": "C",
+            "text": "63"
+          },
+          {
+            "id": "D",
+            "text": "64"
+          }
+        ],
+        "correctOptionId": "D"
+      },
+      {
+        "id": "baseline-math-26",
+        "version": 1,
+        "section": "Math",
+        "domain": "Geometry and Trigonometry",
+        "skill": "Area and volume",
+        "difficulty": "easy",
+        "type": "mcq",
+        "passage": "",
+        "stem": "A rectangular box has width 4 centimeters, length 7 centimeters, and height 3 centimeters. What is its volume, in cubic centimeters?",
+        "explanation": {
+          "en": "The volume is length times width times height: 7·4·3 = 84.",
+          "ru": "Объём равен произведению трёх измерений: 7·4·3 = 84."
+        },
+        "hints": [
+          "Multiply all three dimensions."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "28"
+          },
+          {
+            "id": "B",
+            "text": "47"
+          },
+          {
+            "id": "C",
+            "text": "84"
+          },
+          {
+            "id": "D",
+            "text": "94"
+          }
+        ],
+        "correctOptionId": "C"
+      },
+      {
+        "id": "baseline-math-27",
+        "version": 1,
+        "section": "Math",
+        "domain": "Geometry and Trigonometry",
+        "skill": "Right triangles and trigonometry",
+        "difficulty": "medium",
+        "type": "mcq",
+        "passage": "",
+        "stem": "A right triangle has a hypotenuse of length 13 and a leg of length 5 opposite angle θ. What is sin θ?",
+        "explanation": {
+          "en": "Sine is opposite leg divided by hypotenuse, giving 5/13.",
+          "ru": "Синус — отношение противолежащего катета к гипотенузе: 5/13."
+        },
+        "hints": [
+          "Identify opposite and hypotenuse relative to θ."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "5/12"
+          },
+          {
+            "id": "B",
+            "text": "5/13"
+          },
+          {
+            "id": "C",
+            "text": "12/13"
+          },
+          {
+            "id": "D",
+            "text": "13/5"
+          }
+        ],
+        "correctOptionId": "B"
+      },
+      {
+        "id": "baseline-math-28",
+        "version": 1,
+        "section": "Math",
+        "domain": "Geometry and Trigonometry",
+        "skill": "Circles",
+        "difficulty": "hard",
+        "type": "spr",
+        "passage": "",
+        "stem": "The circle x² + y² − 6x + 4y = 12 has radius r. What is r?",
+        "explanation": {
+          "en": "Complete both squares: (x − 3)² + (y + 2)² = 12 + 9 + 4 = 25, so r = 5.",
+          "ru": "Дополняем до квадратов: (x − 3)² + (y + 2)² = 12 + 9 + 4 = 25. Радиус 5."
+        },
+        "hints": [
+          "Convert to center-radius form."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "acceptedResponses": [
+          "5"
+        ]
+      },
+      {
+        "id": "baseline-math-29",
+        "version": 1,
+        "section": "Math",
+        "domain": "Geometry and Trigonometry",
+        "skill": "Lines, angles, and triangles",
+        "difficulty": "medium",
+        "type": "mcq",
+        "passage": "",
+        "stem": "Two similar triangles have corresponding shortest sides of lengths 8 and 14. The smaller triangle has perimeter 36. What is the perimeter of the larger triangle?",
+        "explanation": {
+          "en": "The scale factor is 14/8 = 7/4; perimeter scales by the same factor, so 36·7/4 = 63.",
+          "ru": "Коэффициент подобия 14/8 = 7/4; периметр умножаем на тот же коэффициент: 36·7/4 = 63."
+        },
+        "hints": [
+          "A perimeter is a length, not an area."
+        ],
+        "provenance": {
+          "kind": "original",
+          "author": "SAT Training Lab (AI-assisted)",
+          "reviewStatus": "draft",
+          "license": "CC0-1.0",
+          "sourceUrl": null
+        },
+        "tags": [],
+        "assets": [],
+        "options": [
+          {
+            "id": "A",
+            "text": "42"
+          },
+          {
+            "id": "B",
+            "text": "56"
+          },
+          {
+            "id": "C",
+            "text": "70"
+          },
+          {
+            "id": "D",
+            "text": "63"
+          }
+        ],
+        "correctOptionId": "D"
+      }
   ]
 }
