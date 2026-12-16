@@ -17,6 +17,7 @@ import {
 import { mathTools } from '../core/math-tools.js';
 import { grade } from '../core/model.js';
 import { workedSolution } from './practice-feedback.js';
+import { satSources } from './sat-sources.js';
 
 function fullscreen() {
   if (!document.fullscreenElement && document.documentElement.requestFullscreen)
@@ -109,8 +110,8 @@ export function view({ state, all, bank, save, go, signal, render }) {
           : 'Unseen questions come first; previously seen questions are used only where needed.'),
         el('ul', {}, ...coverage.map((r) => el('li', {}, r.domain + ': ' + r.available + ' available · ' + r.required + ' needed · ' + r.unseen + ' unseen'))),
         baseline,
-        el('a', { href: 'https://satsuite.collegeboard.org/practice/practice-tests/bluebook', target: '_blank', rel: 'noopener noreferrer' }, 'Use official Bluebook practice for an adaptive test and a scaled practice score.'),
       ),
+      satSources(state.settings.language),
       box(
         'examGrid',
         box(

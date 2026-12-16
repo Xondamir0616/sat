@@ -1,5 +1,6 @@
 import { el, box, btn, title, label } from '../core/ui.js';
 import { mathGuide } from './math-guide.js';
+import { satSources } from './sat-sources.js';
 
 export function view({ bank, state, params, start, lessons }) {
   const available = [...new Set(bank.map((q) => q.skill))].sort(
@@ -79,5 +80,6 @@ export function view({ bank, state, params, start, lessons }) {
     title('Skill trainer', 'Choose a lesson, study its example, then try a question.'),
     sections,
     box('lessonGrid', library, lesson),
+    section === 'Math' ? satSources(state.settings.language) : null,
   );
 }
