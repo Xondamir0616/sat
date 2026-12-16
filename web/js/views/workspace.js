@@ -1,3 +1,4 @@
+import { baselineHistory } from '../core/baseline-history.js';
 import { workedSolution } from './practice-feedback.js';
 import { navIcon } from '../core/nav-icons.js';
 import { images } from '../core/library.js';
@@ -354,6 +355,26 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
       );
     }
     draw();
+    const history = baselineHistory(attempts);
+    const count = (r) => r.total ? r.correct + '/' + r.total + ' correct · ' + r.skipped + ' skipped' : '—';
+    const elapsed = (ms) => {
+      if (ms == null) return '—';
+      const s = Math.round(ms / 1000);
+      return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    };
+    const comparison = box(
+      'card stack',
+      el('h2', {}, 'Math baseline history'),
+      el('p', {}, 'Compare raw counts, not SAT scores. Forms can differ in difficulty and familiarity. The app cannot tell if you saw a question without recording an attempt.'),
+      el('p', {}, 'Earlier runs saved without run details do not appear. Elapsed time counts both module clocks, not the gap between them.'),
+      history.length ? el('div', { class: 'stack' }, ...history.map((r, index) =>
+        el('details', index < 2 ? { open: '' } : {},
+          el('summary', {}, new Date(r.startedAt).toLocaleString() + ' · ' + count(r.all) + ' · ' + elapsed(r.elapsedMs)),
+          el('p', {}, 'No earlier recorded attempt: ' + count(r.fresh)),
+          el('p', {}, 'Previously attempted: ' + count(r.repeated)),
+          ...(r.unknown.total ? [el('p', {}, 'Prior practice unknown: ' + count(r.unknown))] : []),
+        ))) : el('p', {}, 'No completed Math baseline runs with saved details yet.'),
+    );
     return box(
       'stack',
       title(
@@ -374,6 +395,7 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
         ),
         metric('Skipped', s.skips, 'All recorded attempts'),
       ),
+      comparison,
       label('Group results by', groupBy),
       table,
       box(

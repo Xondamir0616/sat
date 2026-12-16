@@ -70,6 +70,18 @@ export function validateBackup(data, taxonomy, base) {
         finite(a.durationMs) &&
         finite(a.hintsUsed),
     );
+    if (a.reviewCause !== undefined)
+      check(a.mode === 'exam' && !a.isCorrect && a.question?.section === 'Math' &&
+        categories.includes(a.reviewCause) && a.reviewCause !== 'unknown' &&
+        a.reviewCause !== 'grammar/vocabulary');
+    if (a.mathBaseline != null) {
+      const b = a.mathBaseline;
+      check(obj(b) && a.mode === 'exam' && typeof b.id === 'string' &&
+        [0, 1].includes(b.module) && a.sessionId === b.id + '-' + b.module &&
+        finite(b.startedAt) && finite(b.moduleDurationMs) &&
+        b.moduleDurationMs >= 0 && b.moduleDurationMs <= 2100000 &&
+        [true, false, null].includes(b.previouslyAttempted));
+    }
     snapshot(a.question);
     check(a.question.id === a.questionId && a.question.version === a.questionVersion);
     ids.add(a.id);
@@ -147,7 +159,12 @@ export function validateBackup(data, taxonomy, base) {
     if (e.kind === 'math-baseline') {
       check(e.section === 1 && e.phase !== 'break');
       check(Number.isInteger(e.reused) && e.reused >= 0 && e.reused <= 44);
-      check(new Set(e.plans[0].flat().map((q) => q.id)).size === 44);
+      const plannedIds = new Set(e.plans[0].flat().map((q) => q.id));
+      check(plannedIds.size === 44);
+      if (e.previouslyAttemptedIds != null)
+        check(list(e.previouslyAttemptedIds) && e.previouslyAttemptedIds.length === e.reused &&
+          new Set(e.previouslyAttemptedIds).size === e.reused &&
+          e.previouslyAttemptedIds.every((id) => plannedIds.has(id)));
       check(e.modules.every((m, i) => m.questions?.length === 22 &&
         m.questions.every((q, n) => q.id === e.plans[0][i][n].id)));
     }

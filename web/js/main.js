@@ -162,6 +162,11 @@ async function render() {
     taxonomy,
     builtin,
     libraryChanged,
+    loadPracticeBank: async () => {
+      const library = await libraryBank();
+      const latest = await store();
+      return { bank: currentBank([...builtin, ...library, ...latest.imported]), attempts: latest.attempts };
+    },
     lessons,
     save,
     start,

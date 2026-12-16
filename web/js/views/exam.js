@@ -16,6 +16,12 @@ import {
 } from '../core/exam.js';
 import { mathTools } from '../core/math-tools.js';
 import { grade } from '../core/model.js';
+import {
+  markMathExamCause,
+  mathReviewCauses,
+  mathReviewTopics,
+  unseenMathReviewSet,
+} from '../core/math-exam-review.js';
 import { workedSolution } from './practice-feedback.js';
 import { satSources } from './sat-sources.js';
 
@@ -27,7 +33,7 @@ function time(ms) {
   const n = Math.max(0, Math.ceil(ms / 1000));
   return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
 }
-export function view({ state, all, bank, save, go, signal, render }) {
+export function view({ state, all, bank, save, start, loadPracticeBank, go, signal, render }) {
   const exam = state.exam,
     current = exam?.modules.at(-1);
   const onClock = (callback) => {
@@ -160,10 +166,49 @@ export function view({ state, all, bank, save, go, signal, render }) {
   if (!exam) return setup();
   if (exam.phase === 'results') {
     const items = exam.modules.flatMap((m) =>
-      m.questions.map((q, i) => ({ q, response: m.answers[i] || '', flag: m.flags[i] })),
+      m.questions.map((q, i) => ({ q, response: m.answers[i] || '', flag: m.flags[i], attemptId: m.id + '/' + i })),
     );
     const summary = (rows) => rows.filter((x) => grade(x.q, x.response)).length + '/' + rows.length;
     const baseline = exam.kind === 'math-baseline';
+    const topics = mathReviewTopics(items);
+    const attempts = new Map(state.attempts.map((a) => [a.id, a]));
+    const reviewStatus = el('p', { role: 'status', 'aria-live': 'polite' });
+    const practice = btn('Practice up to 3 unseen questions', async () => {
+      practice.disabled = true;
+      reviewStatus.textContent = 'Checking your bank for unseen questions…';
+      try {
+        const available = await loadPracticeBank();
+        if (signal.aborted) return;
+        const questions = unseenMathReviewSet(topics, available.bank, available.attempts);
+        if (!questions.length) {
+          reviewStatus.textContent = 'No unseen questions match these skills. Import more Math questions or review the items below.';
+          return;
+        }
+        reviewStatus.textContent = questions.length < 3
+          ? 'Only ' + questions.length + ' unseen matching question' + (questions.length === 1 ? ' is' : 's are') + ' available.'
+          : 'Three unseen matching questions are ready.';
+        await start(questions, 'practice');
+      } catch (e) {
+        reviewStatus.textContent = 'Could not start the practice set. ' + e.message;
+      } finally {
+        practice.disabled = false;
+      }
+    }, true);
+    function causeFor(q, response, attemptId, index) {
+      const attempt = attempts.get(attemptId);
+      if (q.section !== 'Math' || grade(q, response) || !attempt) return null;
+      const caption = el('p', { 'aria-live': 'polite' });
+      const control = select(mathReviewCauses, attempt.reviewCause || 'unknown', async (cause) => {
+        try {
+          await save((d) => markMathExamCause(d, attemptId, cause), false);
+          caption.textContent = cause === 'unknown' ? 'Cause cleared.' : 'Cause saved.';
+        } catch {
+          caption.textContent = 'Could not save this cause. Try again.';
+        }
+      });
+      control.options[0].textContent = 'Not classified';
+      return box('stack', label('Cause for question ' + (index + 1), control), caption);
+    }
     return box(
       'stack',
       title(
@@ -195,7 +240,19 @@ export function view({ state, all, bank, save, go, signal, render }) {
         ),
         btn('Study mode', study),
       ),
-      ...items.map(({ q, response, flag }, i) =>
+      ...(topics.length ? [box(
+        'card stack',
+        el('h2', {}, 'What to practice next'),
+        el('p', {}, topics[0].missed >= 2
+          ? 'These skills had repeated misses in this run. Skipped and incorrect questions count as misses.'
+          : 'No skill had repeated misses in this run. Here is one missed skill you can practice.'),
+        el('ul', {}, ...topics.map((topic) =>
+          el('li', {}, topic.skill + ': ' + topic.missed + ' missed of ' + topic.total))),
+        el('p', {}, 'Open a missed question below to record your own cause and review the solution.'),
+        practice,
+        reviewStatus,
+      )] : []),
+      ...items.map(({ q, response, flag, attemptId }, i) =>
         el(
           'details',
           { class: 'card' },
@@ -222,6 +279,7 @@ export function view({ state, all, bank, save, go, signal, render }) {
               ' · Key: ' +
               (q.correctOptionId || q.acceptedResponses.join(', ')),
           ),
+          causeFor(q, response, attemptId, i),
           workedSolution(q, state.settings.language),
         ),
       ),

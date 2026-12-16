@@ -147,7 +147,7 @@ export function makeSession(questions, mode, id, now) {
     done: false,
   };
 }
-export function record(state, s, index, now) {
+export function record(state, s, index, now, mathBaseline) {
   if (s.submitted[index]) return;
   const q = s.questions[index],
     response = (s.answers[index] || '').trim();
@@ -166,6 +166,7 @@ export function record(state, s, index, now) {
     confidence: s.confidence[index] || null,
     isFirstExposure: !state.attempts.some((x) => x.questionId === q.id),
     sourcePack: q.provenance.author,
+    ...(mathBaseline ? { mathBaseline } : {}),
   };
   state.attempts.push(a);
   s.submitted[index] = true;

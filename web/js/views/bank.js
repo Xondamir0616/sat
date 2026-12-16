@@ -1,5 +1,6 @@
 import { navIcon } from '../core/nav-icons.js';
 import { el, box, btn, label, select, title, download } from '../core/ui.js';
+import { readingDiagnostic } from '../core/reading-diagnostic.js';
 import { smartSet } from '../core/smart.js';
 import { request, summaries } from '../core/library.js';
 import { questionEditor } from './question-editor.js';
@@ -18,7 +19,9 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
   const filters = box('bar filters'),
     list = box('questionList'),
     summary = el('p', { class: 'matchSummary', 'aria-live': 'polite' }),
-    readingCheck = el('a', { hidden: true }, 'Check my Reading and Writing domains'),
+    readingCheck = btn('Check my Reading and Writing domains', launchReading),
+    readingCaption = el('small'),
+    readingLink = el('a', { hidden: true }, 'Check my Reading and Writing domains'),
     count = el('input', { type: 'number', min: 1, value: diag ? 8 : 5 });
   const controls = {};
   const seen = new Set(state.attempts.map((a) => a.questionId));
@@ -180,15 +183,15 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
       .map((k) => [k, controls[k].value]);
 
     const status = controls.status.value;
-    const readingSource =
-      source.value &&
-      source.value !== 'local' &&
-      sourceRows.some((q) => q.section === 'Reading and Writing' && q.sources?.includes(source.value));
-    readingCheck.hidden = diag || !readingSource;
-    if (!readingCheck.hidden) {
-      const params = new URLSearchParams({ source: source.value, section: 'Reading and Writing' });
-      readingCheck.href = '#/diagnostic?' + params;
-    }
+    readingLink.hidden = diag || !source.value || source.value === 'local' ||
+      !sourceRows.some((q) => q.section === 'Reading and Writing' && q.sources?.includes(source.value));
+    if (!readingLink.hidden)
+      readingLink.href = '#/diagnostic?' + new URLSearchParams({ source: source.value, section: 'Reading and Writing' });
+    const { selected, reused } = selectedReading();
+    readingCheck.disabled = !selected.length;
+    readingCaption.textContent = selected.length
+      ? selected.length + ' questions · ' + reused + ' previously seen · results by domain, not an SAT score.'
+      : 'No eligible Reading and Writing questions from this source.';
     pool = sourceRows.filter((q) => {
       return (
         (!diag || !seen.has(q.id)) &&
@@ -283,6 +286,16 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
         ),
       );
   }
+  function selectedReading() {
+    const selected = source.value;
+    const rows = sourceRows.filter((q) =>
+      !selected || (selected === 'local' ? !q.bulk : q.sources?.includes(selected)));
+    return readingDiagnostic(rows, seen);
+  }
+  function launchReading() {
+    const { selected } = selectedReading();
+    if (selected.length) start(selected, 'diagnostic', undefined, source.value);
+  }
   function launch() {
     if (!count.reportValidity()) return;
     let selected = pool;
@@ -337,7 +350,8 @@ export function view({ route, bank, params, state, start, save, taxonomy, all, g
       ),
       box('bar filters', label('Set size', count), diag ? null : label('Mode', mode), begin),
       smart,
-      readingCheck,
+      box('stack', readingCheck, readingCaption),
+      readingLink,
     ),
     summary,
     list,

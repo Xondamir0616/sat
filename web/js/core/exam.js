@@ -60,6 +60,7 @@ function shuffled(items, random) {
 export function createExam(bank, attempts, { kind, section, count }, id, now, random = Math.random) {
   bank = currentBank(bank);
   let plans, reused = 0;
+  const previouslyAttemptedIds = [];
   if (kind === 'full') {
     const pools = formPools(bank, attempts);
     if (!canRunFull(pools)) throw Error('The reviewed exam pools are incomplete.');
@@ -80,7 +81,10 @@ export function createExam(bank, attempts, { kind, section, count }, id, now, ra
       candidates.forEach((q, i) => {
         const paired = 2 * Math.min(first, second);
         modules[i < paired ? i % 2 : first > second ? 0 : 1].push(q);
-        if (seen.has(q.id)) reused++;
+        if (seen.has(q.id)) {
+          reused++;
+          previouslyAttemptedIds.push(q.id);
+        }
       });
     }
     const rating = { easy: 1, medium: 2, hard: 3 };
@@ -118,7 +122,7 @@ export function createExam(bank, attempts, { kind, section, count }, id, now, ra
     modules: [],
     phase: 'running',
     breakUntil: null,
-    ...(kind === 'math-baseline' ? { reused: reused } : {}),
+    ...(kind === 'math-baseline' ? { reused, previouslyAttemptedIds } : {}),
   };
   startExam(exam, now);
   return exam;
@@ -152,7 +156,16 @@ export function finishModule(state, now) {
     return;
   }
   exam.phase = 'results';
-  for (const m of exam.modules) m.questions.forEach((q, i) => record(state, m, i, m.finished));
+  const previouslyAttempted = Array.isArray(exam.previouslyAttemptedIds) ?
+    new Set(exam.previouslyAttemptedIds) : null;
+  exam.modules.forEach((m, module) => m.questions.forEach((q, i) =>
+    record(state, m, i, m.finished, exam.kind === 'math-baseline' ? {
+      id: exam.id,
+      startedAt: exam.modules[0].started,
+      module,
+      moduleDurationMs: Math.max(0, m.finished - m.started),
+      previouslyAttempted: previouslyAttempted ? previouslyAttempted.has(q.id) : null,
+    } : undefined)));
 }
 export function continueExam(exam, now) {
   if (exam.phase === 'break') {

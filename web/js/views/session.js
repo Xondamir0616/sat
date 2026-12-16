@@ -1,4 +1,6 @@
 import { readingContent } from './reading.js';
+import { readingDomains } from '../core/reading-diagnostic.js';
+import { readingReview } from './reading-review.js';
 import { hintsFor } from '../core/coaching.js';
 import { workedSolution, reviewStep } from './practice-feedback.js';
 import { images } from '../core/library.js';
@@ -53,7 +55,8 @@ export function view({ state, lessons, save, go, start, render, signal }) {
       ),
     );
     if (s.mode === 'diagnostic') {
-      const domains = new Map();
+      const rw = s.questions.every((q) => q.section === 'Reading and Writing');
+      const domains = new Map(rw ? readingDomains.map((d) => [d, { correct: 0, total: 0 }]) : []);
       for (const a of relevant) {
         const { domain } = a.question;
         const counts = domains.get(domain) || { correct: 0, total: 0 };
@@ -61,14 +64,15 @@ export function view({ state, lessons, save, go, start, render, signal }) {
         if (a.isCorrect) counts.correct++;
         domains.set(domain, counts);
       }
-      const breakdown = box('card stack', el('h2', {}, 'Results by domain'));
+      const breakdown = box('card stack', el('h2', {}, 'Results by domain'),
+        rw ? el('p', {}, 'A short skill sample, not an SAT score. No questions means that domain was not measured.') : null);
       for (const [domain, counts] of domains) {
         const params = new URLSearchParams({ mode: 'smart', domain });
         if (s.practiceSource) params.set('source', s.practiceSource);
         breakdown.append(
           box(
             'spread',
-            el('span', {}, domain + ' · ' + counts.correct + ' / ' + counts.total),
+            el('span', {}, domain + ' · ' + (counts.total ? counts.correct + ' / ' + counts.total : 'Not measured (0 questions)')),
             el('a', { href: '#/bank?' + params }, 'Practice ' + domain),
           ),
         );
@@ -101,6 +105,7 @@ export function view({ state, lessons, save, go, start, render, signal }) {
             {},
             'Answer: ' + (a.question.correctOptionId || a.question.acceptedResponses.join(', ')),
           ),
+          readingReview(a.question, a.response, lang),
           reviewStep(a.question, a, state, save, lessons),
           workedSolution(a.question, lang),
           tutor(a.question, lang, signal),
@@ -335,6 +340,7 @@ export function view({ state, lessons, save, go, start, render, signal }) {
         el('h3', {}, !a.response ? 'Skipped' : a.isCorrect ? 'Correct' : 'Review this answer'),
         el('strong', {}, 'Answer: ' + (q.correctOptionId || q.acceptedResponses.join(', '))),
         reviewStep(q, a, state, save, lessons),
+        readingReview(q, s.answers[i], lang),
         workedSolution(q, lang),
         tutor(q, lang, signal),
         q.distractorExplanations && Object.keys(q.distractorExplanations).length
