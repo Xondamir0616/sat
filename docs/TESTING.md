@@ -53,3 +53,10 @@ A clean Chromium profile completed an eight-question diagnostic covering all fou
 The clean-profile `python tests/exam_browser.py` scenario uses the built-in bank, completes both Math baseline modules, reloads between them, and checks raw results by domain. It also exercises the post-exam hint without revealing the guide solution, the Russian worked example in Skill Trainer, and the existing single-module, rehearsal and PDF-authoring flows. Set `CHROMIUM_PATH` if Chromium is installed outside PATH. Tasks and solutions added for the baseline are original editorial drafts; the checks do not establish equivalence to official SAT item difficulty or scores.
 
 The clean-profile `python tests/review_loop_browser.py` scenario runs two Math baselines, checks that a self-reported error cause survives a reload, opens a three-question follow-up from the results, and verifies two separate entries in Analytics. It then completes the built-in Reading & Writing diagnostic and checks per-domain results and a distractor evidence explanation. `CHROMIUM_PATH` is supported.
+
+## Numbered practice forms
+
+Run `python3 tests/forms_integration.py` from the repository root with Node.js 22+.
+The test imports two synthetic collections in a temporary SQLite library,
+pages through the local HTTP catalog, fetches the selected 98 revisions and
+checks grading and backup validation. It does not open your personal database.

@@ -136,7 +136,7 @@ export function validateBackup(data, taxonomy, base) {
     check(
       obj(e) &&
         typeof e.id === 'string' &&
-        ['module', 'full', 'rehearsal', 'math-baseline'].includes(e.kind) &&
+        ['module', 'full', 'rehearsal', 'math-baseline', 'fixed'].includes(e.kind) &&
         [0, 1].includes(e.section) &&
         ['running', 'between', 'break', 'results'].includes(e.phase),
     );
@@ -148,14 +148,24 @@ export function validateBackup(data, taxonomy, base) {
         e.plans.length === (['module', 'math-baseline'].includes(e.kind) ? 1 : 2),
     );
     e.plans.forEach((branches, section) => {
-      check(list(branches) && branches.length === (e.kind === 'module' ? 1 : e.kind === 'math-baseline' ? 2 : 3));
+      check(list(branches) && branches.length === (e.kind === 'module' ? 1 : ['math-baseline', 'fixed'].includes(e.kind) ? 2 : 3));
       branches.forEach((qs) => {
         check(list(qs) && qs.length > 0 && qs.length <= 27);
         if (e.kind === 'math-baseline') check(qs.length === 22);
-        if (e.kind === 'full') check(qs.length === [27, 22][section]);
+        if (e.kind === 'full' || e.kind === 'fixed') check(qs.length === [27, 22][section]);
         qs.forEach(snapshot);
       });
     });
+    if (e.formNumber != null) check(Number.isSafeInteger(e.formNumber) && e.formNumber > 0);
+    if (e.kind === 'fixed') {
+      const modules = e.plans.flat();
+      check(new Set(modules.flat().map(q => q.id)).size === 98);
+      check(modules.every((qs, i) => qs.every(q =>
+        q.section === (i < 2 ? 'Reading and Writing' : 'Math'))));
+      check(e.section === (e.modules.length < 3 ? 0 : 1));
+      check(e.modules.every((m, i) => m.questions?.length === modules[i].length &&
+        m.questions.every((q, j) => key(q) === key(modules[i][j]))));
+    }
     if (e.kind === 'math-baseline') {
       check(e.section === 1 && e.phase !== 'break');
       check(Number.isInteger(e.reused) && e.reused >= 0 && e.reused <= 44);

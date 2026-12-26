@@ -5,6 +5,7 @@ import {
   sections,
   sizes,
   createExam,
+  startForm,
   mathBaselineReadiness,
   mathBaselineBlueprint,
   startExam,
@@ -15,6 +16,7 @@ import {
   reserved,
 } from '../core/exam.js';
 import { mathTools } from '../core/math-tools.js';
+import { buildForms, getForm, loadForm } from '../core/forms.js';
 import { grade } from '../core/model.js';
 import {
   markMathExamCause,
@@ -99,6 +101,69 @@ export function view({ state, all, bank, save, start, loadPracticeBank, go, sign
         d.exam = plan;
       });
     }
+    const source = select(['Entire practice bank', 'Imported only'],
+      state.imported.length || bank.some(q => q.bulk) ? 'Imported only' : 'Entire practice bank', rebuild);
+    const types = ['Reading and Writing · 27 / 32 min', 'Math · 22 / 35 min', 'Full practice · 98 / 134 min'];
+    const format = select(types, types[0], showNumbers);
+    const number = el('select', { onchange: preview });
+    const info = el('p', { 'aria-live': 'polite' });
+    const launch = btn('Start selected form', async () => {
+      const index = Number(number.value);
+      const type = format.selectedIndex === 2 ? 'complete' : format.selectedIndex;
+      launch.disabled = source.disabled = format.disabled = number.disabled = true;
+      info.textContent = 'Loading selected questions…';
+      try {
+        fullscreen();
+        const plans = await loadForm(catalog, type, index, hydrate);
+        if (signal.aborted) return;
+        await save(d => {
+          if (d.exam && d.exam.phase !== 'results') throw Error('Another exam is active. Reload to resume.');
+          d.exam = startForm(plans, type, index + 1, crypto.randomUUID(), Date.now());
+        });
+      } catch (error) {
+        info.textContent = error.message;
+        launch.disabled = source.disabled = format.disabled = number.disabled = false;
+      }
+    }, true);
+    let catalog;
+    function rebuild() {
+      catalog = buildForms(all, state.imported, source.selectedIndex === 1);
+      format.selectedIndex = catalog[0].modules.length || !catalog[1].modules.length ? 0 : 1;
+      showNumbers();
+    }
+    function showNumbers() {
+      const t = format.selectedIndex;
+      const count = t === 2 ? Math.floor(Math.min(...catalog.map(c => c.modules.length)) / 2)
+        : catalog[t].modules.length;
+      number.replaceChildren(...Array.from({length: count}, (_, i) =>
+        el('option', {value: i}, 'Form ' + (i + 1))));
+      number.disabled = launch.disabled = !count;
+      preview();
+    }
+    function preview() {
+      const type = format.selectedIndex;
+      const counts = catalog.map((c,i) => (i ? 'Math' : 'R&W') + ' ' + c.available).join(' · ');
+      if (number.disabled) {
+        const missing = catalog.map((c,i) => [i, sizes[i] * (type === 2 ? 2 : 1) - c.available])
+          .filter(([i,n]) => n > 0 && (type === 2 || type === i))
+          .map(([i,n]) => n + ' ' + sections[i]).join(' and ');
+        info.textContent = counts + '. Need ' + missing + ' more distinct questions.';
+        return;
+      }
+      const qs = getForm(catalog, type === 2 ? 'complete' : type, Number(number.value)).flat(2);
+      const seen = new Set(state.attempts.map(a => a.questionId));
+      info.textContent = counts + ' · ' + number.length + ' forms available. ' +
+        qs.filter(q => seen.has(q.id)).length + ' of ' + qs.length + ' previously attempted. ' +
+        (type === 2 ? 'Fixed modules 27 + 27, 10-minute break, 22 + 22. ' : '') +
+        (qs.some(q => q.provenance.reviewStatus === 'draft') ? 'Includes unreviewed questions.' : '');
+    }
+    rebuild();
+    const forms = box('card stack formPicker',
+      el('h2', {}, 'Numbered practice forms'),
+      box('bar filters', label('Question source', source), label('Format', format), label('Form number', number)),
+      info,
+      box('bar', launch, el('a', {href: '#/imports'}, 'Import Center')),
+    );
     const full = btn('Start full exam', () => begin('full'));
     full.disabled = !ready;
     const coverage = mathBaselineReadiness(all, state.attempts);
@@ -107,6 +172,7 @@ export function view({ state, all, bank, save, start, loadPracticeBank, go, sign
     return box(
       'stack',
       title('Exam mode', 'Choose a section and work through it under exam conditions.'),
+      forms,
       box(
         'card stack',
         el('h2', {}, 'Math section baseline'),
@@ -212,7 +278,7 @@ export function view({ state, all, bank, save, start, loadPracticeBank, go, sign
     return box(
       'stack',
       title(
-        'Exam results',
+        exam.formNumber ? 'Exam results · Form ' + exam.formNumber : 'Exam results',
         items.filter((x) => grade(x.q, x.response)).length +
           ' correct across ' +
           items.length +
@@ -299,7 +365,7 @@ export function view({ state, all, bank, save, start, loadPracticeBank, go, sign
       true,
     );
     const tick = () => {
-      next.disabled = wait && exam.kind === 'full' && Date.now() < exam.breakUntil;
+      next.disabled = wait && exam.kind !== 'rehearsal' && Date.now() < exam.breakUntil;
       countdown.textContent = wait ? time(exam.breakUntil - Date.now()) : '';
     };
     tick();

@@ -1522,3 +1522,10 @@ main[data-route='imports'] :is(h2, strong) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.formPicker {
+  border-color: var(--accent-line);
+  background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--surface);
+}
+.formPicker :is(h2, p) { margin: 0; }
+.formPicker .filters > label:nth-child(2) { flex: 1.6; min-width: min(240px,100%); }
+.formPicker .bar > a { padding: 8px; }

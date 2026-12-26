@@ -132,6 +132,16 @@ export function startExam(exam, now) {
   beginModule(exam, exam.plans[0][0], now);
 }
 
+export function startForm(plans, section, number, id, now) {
+  const complete = plans.length === 2;
+  const exam = {
+    id, kind: complete ? 'fixed' : 'module', section: complete ? 0 : section,
+    formNumber: number, plans, modules: [], phase: 'running', breakUntil: null,
+  };
+  startExam(exam, now);
+  return exam;
+}
+
 function beginModule(exam, questions, now) {
   const module = makeSession(questions, 'exam', exam.id + '-' + exam.modules.length, now);
   module.flags = {};
@@ -169,10 +179,14 @@ export function finishModule(state, now) {
 }
 export function continueExam(exam, now) {
   if (exam.phase === 'break') {
-    if (exam.kind === 'full' && now < exam.breakUntil) return;
+    if (exam.kind !== 'rehearsal' && now < exam.breakUntil) return;
     exam.section = 1;
     beginModule(exam, exam.plans[1][0], now);
   } else if (exam.phase === 'between') {
+    if (exam.kind === 'fixed') {
+      beginModule(exam, exam.plans[exam.section][1], now);
+      return;
+    }
     if (exam.kind === 'math-baseline') {
       beginModule(exam, exam.plans[0][1], now);
       return;
