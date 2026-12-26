@@ -23,7 +23,7 @@
   };
   var pref = 'dark';
   try {
-    pref = localStorage.getItem('sat-theme') || 'light';
+    pref = localStorage.getItem('sat-theme') || 'dark';
   } catch (e) {
     /* storage blocked */
   }

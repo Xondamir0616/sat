@@ -48,25 +48,25 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0d0f12;
-  --bg-2: #101317;
-  --surface: #161a20;
-  --surface-2: #1b2028;
-  --surface-3: #232933;
-  --surface-hover: #1f2530;
+  --bg: #101827;
+  --bg-2: #121d30;
+  --surface: #192539;
+  --surface-2: #202e45;
+  --surface-3: #283c56;
+  --surface-hover: #24354d;
   --line: rgba(255, 255, 255, .07);
   --line-2: rgba(255, 255, 255, .12);
   --line-3: rgba(255, 255, 255, .2);
-  --text: #ecebe6;
-  --text-2: #b6bac2;
-  --muted: #858b97;
-  --faint: #5d636e;
+  --text: #f1f5fd;
+  --text-2: #b0bed3;
+  --muted: #869bb6;
+  --faint: #657b96;
 
-  --accent: #8ea6ff;
-  --accent-strong: #b0c0ff;
-  --accent-ink: #0b0d12;
-  --accent-soft: rgba(142, 166, 255, .13);
-  --accent-line: rgba(142, 166, 255, .38);
+  --accent: #85b8ff;
+  --accent-strong: #b7d5ff;
+  --accent-ink: #0c1b32;
+  --accent-soft: rgba(133, 184, 255, .13);
+  --accent-line: rgba(133, 184, 255, .38);
 
   --good: #4fd18b;
   --good-ink: #5fe09a;
@@ -83,15 +83,15 @@
   --shadow-1: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 1px 2px rgba(0, 0, 0, .35);
   --shadow-2: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 8px 28px rgba(0, 0, 0, .38);
   --shadow-3: 0 24px 64px rgba(0, 0, 0, .55);
-  --key-face: #1d222b;
-  --key-side: #0b0d11;
+  --key-face: #202e45;
+  --key-side: #101827;
 
   /* chart roles (validated reference palette, dark steps) */
-  --chart-surface: #161a20;
-  --chart-grid: #262b33;
-  --chart-axis: #3a404b;
-  --chart-text: #b6bac2;
-  --chart-muted: #858b97;
+  --chart-surface: #192539;
+  --chart-grid: #283b54;
+  --chart-axis: #41546e;
+  --chart-text: #b0bed3;
+  --chart-muted: #869bb6;
   --series-1: #3987e5;
   --series-2: #d95926;
   --series-3: #199e70;
@@ -103,7 +103,7 @@
   --map-land: #1d232b;
   --map-water: #183048;
   --map-green: #1f3a2a;
-  --map-road: #3a404b;
+  --map-road: #41546e;
   --map-building: #2d3440;
 }
 

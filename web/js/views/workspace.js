@@ -132,11 +132,15 @@ export function view({ route, state, bank, taxonomy, go, start, save, toast }) {
           box('eyebrow bar', navIcon('spark'), 'Next session'),
           el('h2', {}, actionText),
           el('p', {}, actionInfo),
-          el(
-            'button',
-            { class: 'primary bar', onclick: () => go(path) },
-            resume ? 'Continue session' : path === 'errors' ? 'Open Error Lab' : 'Choose questions',
-            navIcon('arrow'),
+          box('bar launchActions',
+            el(
+              'button',
+              { class: 'primary bar', onclick: () => go(path) },
+              resume ? 'Continue session' : path === 'errors' ? 'Open Error Lab' : 'Choose questions',
+              navIcon('arrow'),
+            ),
+            el('a', { class: 'btn bar', href: '#/exam' }, navIcon('exam'),
+              state.exam && state.exam.phase !== 'results' ? 'Resume exam' : 'Practice exams'),
           ),
         ),
         box(

@@ -6,10 +6,10 @@
 export const THEMES = [
   {
     id: 'dark',
-    label: 'Obsidian',
+    label: 'Nightfall',
     base: 'dark',
-    desc: 'Default dark studio',
-    swatch: ['#0d0f12', '#161a20', '#8ea6ff', '#ecebe6'],
+    desc: 'Deep blue workspace with a cool accent',
+    swatch: ['#101827', '#192539', '#85b8ff', '#f1f5fd'],
   },
   {
     id: 'light',
